@@ -4,15 +4,7 @@
 
 async function uploadIndividualFile(file)
 {
-
-    if (isFileMP4(file))
-    {
-        console.log('YES, IS MP4!');
-    }
-    else 
-    {
-        console.log('Not mp4 idiot');
-    }
+    
 }
 
 
@@ -42,7 +34,7 @@ function isFileWEBM(file)
 }
 function isFileMKV(file)
 {
-    if (file.type == "vodeo/x-matroska")
+    if (file.type == "video/x-matroska")
     {
         return true;
     }
@@ -67,10 +59,6 @@ function isFileImage(file)
         return true;
     }
     else if(file.type == "image/avif")
-    {
-        return true;
-    }
-    else if(file.type == "image/")
     {
         return true;
     }
