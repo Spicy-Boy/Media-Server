@@ -22,11 +22,45 @@
 </head>
 <body>
     <center><p>Are you supposed to be in here?</p></center>
+    
+    <div id="console-container">    
+        <div id="console-header">
+            <div id="console-header-title">
+            Console
+            </div>
+
+        
+            <div id="console-header-options">
+                
+                <label style="text-decoration: underline;" for="auto-snap-console-checkbox">Auto-Snap</label>
+                <input class="console-checkbox" type="checkbox" id="auto-snap-console-checkbox" name="auto-snap-console-checkbox" checked>
+
+                <label style="text-decoration: underline;" for="auto-snap-console-checkbox">Generate Thumbnails</label>
+                <input class="console-checkbox" type="checkbox" id="auto-generate-thumbnails-checkbox" name="auto-generate-thumbnails-checkbox" checked>
+
+            </div>
+
+        </div>
+        
+        <!-- the console window uses class="console-entry" divs to present messages -->
+        <div id="console-window">
+
+            <!-- TESTERS vvv -->
+            <!-- <div class="console-entry">
+                > Hey you
+            </div>
+            <div class="console-entry">
+                > yeah?
+            </div> -->
+
+        </div>
+    </div>
+
     <div class="flex-row">
 
         <div class="panel-container">
             <div class="tac" style="border: solid rgb(80, 95, 255) 2px; padding: 10px;">
-                <input id="input-test-file-upload" name="file" type="file">
+                <input id="input-test-file-upload" name="file" type="file" multiple>
 
                 <button id="button-test-file-upload">TEST UPLOAD?</button>
             </div>
@@ -68,6 +102,9 @@
     </div>
 </body>
 
+<script src="/js/consoleScripts/updateConsoleWindow.js"></script>
+<script src="../js/galleryScripts/galleryUploadLogic.js"></script>
 <script src="../js/testScripts/fileUploadManipulationTest.js"></script>
+
 
 </html>
