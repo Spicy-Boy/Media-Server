@@ -14,13 +14,15 @@
 // });
 
 //vvv test shell for galleryUploadLogic file uploading code
+
 let fileInput = document.getElementById('input-test-file-upload'); //the "browse" button, select files from local drive
 
 let fileUploadButton = document.getElementById('button-test-file-upload'); //the "upload" button
 
-fileUploadButton.addEventListener('click', () => {
+//on page load vv
+let fileNo = 1;
 
-    let fileNo = 1;
+fileUploadButton.addEventListener('click', () => {
     let files = fileInput.files;
 
     if (files.length > 1)
@@ -46,7 +48,8 @@ fileUploadButton.addEventListener('click', () => {
         console.log('['+fileNo+'] PREPARING to UPLOAD:',file.name);
         addMessageToConsole(`> [${fileNo}] Uploading: ${file.name}`);
 
-        uploadIndividualFile(file)
+        //vv from galleryUploadLogic.js
+        uploadIndividualFile(file, fileNo);
 
         fileNo++;
     }
