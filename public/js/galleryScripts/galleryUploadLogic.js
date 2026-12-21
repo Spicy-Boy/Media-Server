@@ -27,7 +27,7 @@ async function uploadIndividualFile(file, fileNo)
     }
     else
     {
-        addMessageToConsole("> ["+file.fileNo+"] Upload rejected. Unsupported file type?");
+        addMessageToConsole("> ["+file.fileNo+"] REJECTED. Unsupported file type?");
     }
 
     make addMessageToConsole function with colorization tags (make some text red or green)
