@@ -27,11 +27,9 @@ async function uploadIndividualFile(file, fileNo)
     }
     else
     {
-        addMessageToConsole("> ["+file.fileNo+"] REJECTED. Unsupported file type?");
+        // addMessageToConsole("> ["+file.fileNo+"] REJECTED. Unsupported file type?");
+        addSegmentedMessageToConsole(["> ["+file.fileNo+"] ", {text: "REJECTED", color: "red"}, ". Unsupported file type?"]);
     }
-
-    make addMessageToConsole function with colorization tags (make some text red or green)
-    periodically send progress reports with an x cancel button attached to each message that user can click to abort an upload
     
 
 }

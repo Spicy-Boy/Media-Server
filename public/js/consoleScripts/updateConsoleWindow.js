@@ -36,5 +36,51 @@ async function addMessageToConsole(message)
     {
         consoleWindow.scrollTop = consoleWindow.scrollHeight;
     }
+}
 
+async function addSegmentedMessageToConsole(segmentedMessage)
+{
+    // TESTER vv
+    console.log('HI segmentedMessageFired');
+
+    const newMessageDiv = document.createElement('div');
+    newMessageDiv.classList.add('console-entry');
+    
+    //check if argument is set up as a parsable array or just a string
+    //ternary operation condition ? if true : if false
+    const segments = Array.isArray(segmentedMessage) ? segmentedMessage : [{ text: segmentedMessage }];
+
+    //MODEL for segment vvv
+    // [{text, color, className}, {text, color, className}}
+    // className can be a style class
+
+    for (const seg of segments)
+    {
+        if (typeof seg === 'string')
+        {
+            //if the segment is just plain string, add it as a node (no new line) to the message
+            newMessageDiv.appendChild(document.createTextNode(seg));
+            continue;
+        }
+
+        const span = document.createElement('span');
+        span.textContent = seg.text ?? '';
+        if (seg.color)
+        {
+            span.style.color = seg.color;
+        }
+        if (seg.className)
+        {
+            span.classname = seg.className;
+        }
+        newMessageDiv.appendChild(span);
+    }
+
+    consoleWindow.appendChild(newMessageDiv);
+
+    //snap to latest messages
+    if (snapToConsoleHeight)
+    {
+        consoleWindow.scrollTop = consoleWindow.scrollHeight;
+    }
 }
