@@ -38,11 +38,33 @@ async function addMessageToConsole(message)
     }
 }
 
+async function addMessageWithButtonToConsole(message, fileNo)
+{
+    const newMessageDiv = document.createElement('div');
+    newMessageDiv.classList.add('console-entry');
+
+    newMessageDiv.appendChild(document.createTextNode(message));
+
+    const span = document.createElement('span');
+    const cancelButton = document.createElement('button');
+    cancelButton.innerText = "X";
+    cancelButton.id = "cancel"+fileNo;
+    cancelButton.className = "console-upload-cancel-button";
+    cancelButton.setAttribute("aria-label", `Cancel upload for ${fileNo}`);
+
+    span.appendChild(cancelButton);
+    newMessageDiv.appendChild(span);
+    consoleWindow.appendChild(newMessageDiv);
+
+    //snap to latest messages
+    if (snapToConsoleHeight)
+    {
+        consoleWindow.scrollTop = consoleWindow.scrollHeight;
+    }
+}
+
 async function addSegmentedMessageToConsole(segmentedMessage)
 {
-    // TESTER vv
-    console.log('HI segmentedMessageFired');
-
     const newMessageDiv = document.createElement('div');
     newMessageDiv.classList.add('console-entry');
     

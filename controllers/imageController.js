@@ -10,6 +10,136 @@ const sharp = require('sharp');
 const path = require("path");
 const { v4: uuidv4 } = require('uuid');
 
+//vvv almost an identical rip of "uploadInChunks" function from fileController.js, the original suicune chunked upload method
+async function uploadFileChunkManually(req, res)
+{
+    const fileName = decodeURIComponent(req.headers["file-name"]);
+    const chunkId = req.headers["chunk-id"];
+    const chunkCount = req.headers["chunk-count"];
+    const username = req.session.activeUser.username;
+
+    //vv supposedly attempts to retry a chunk if it fails, 10 retries
+    let retrying = true;
+    let retries = 10;
+    const retryDelay = 1000;
+
+    try
+    {
+        //DELIVERY LOCATION
+        let filePath = process.env.MEDIA_DELIVERY_LOCATION+"/"+username+"_media";
+        // create local directory for user if it hasn't already been created
+        if (!fs.existsSync(filePath)) {
+            await fs.mkdir(filePath, (err) => {
+                if (err) {
+                return console.error(err);
+                }
+                console.log("MEDIA UPLOAD: New media directory for "+username+" created successfully!");
+            });
+        }
+        //vv add file name
+        filePath = filePath+"/"+fileName;
+
+        //vv delete file if it already exists to prevent appending data to existing files
+        if (fs.existsSync(filePath) && chunkId == 0)
+        {
+            console.log('MEDIA UPLOAD: File name '+fileName+' already exists in mailbox, deleting...');
+            await fs.unlink(filePath, (error) => {
+                if (error)
+                {
+                    console.error("MEDIA UPLOAD: File deletion from disc failed! Not saving changes to database.",error);
+                    return res.status(500).send(`Internal overwrite failure 1. CALL ADMIN!`);
+                }
+                else
+                {
+                    console.log('MEDIA UPLOAD: Successfully removed '+fileName+" from disc as part of overwrite!");
+                }
+            });
+
+            //WIP: manage database entries too.. if the file has the same name as another, how should that be handled? Should file be renamed for upload?
+        }
+
+        req.on("data", async (chunk) => {
+            try
+            {
+                await writeFileWithRetry(filePath, chunk, retries, retryDelay);
+            }
+            catch (error)
+            {
+                console.error('MEDIA UPLOAD: Failed to write chunk',(Number(chunkId)+1)+"/"+chunkCount+" of",fileName, error);
+                res.status(500).send("Chunk upload got too busy, aborting!");
+            }
+        });
+
+        req.on("end", () => {
+            console.log(`MEDIA UPLOAD: Finished receiving chunk ${chunkId+1}/${chunkCount} of ${fileName}`);
+
+            if (Number(chunkId)+1 == chunkCount)
+            {
+                console.log("MEDIA UPLOAD: Upload of "+fileName+" complete.");
+                res.status(200).json({
+                    success: true,
+                    message: `Upload of ${fileName} complete!`,
+                    uploadComplete: true
+                });
+            }
+            else {
+                res.status(200).json({
+                    success: true,
+                    message: `Finished uploading chunk #${chunkId+1}/${chunkCount}`,
+                    uploadComplete: false
+                });
+            }
+        });
+
+        req.on("error", err => {
+            console.error('Error receiving chunk', chunkId+1, 'of file', fileName, err);
+            res.status(500).json({
+                success: false,
+                message: `Error uploading chunk #${chunkId+1}/${chunkCount}`,
+                uploadComplete: false
+            });
+        });
+    }
+    catch(error)
+    {
+        console.error('MEDIA UPLOAD: Error handling file upload for',fileName,error);
+        res.status(500).json({
+            success: false,
+            message: `Internal server error; error uploading chunk #${chunkId+1}/${chunkCount}`,
+            uploadComplete: false
+        });
+    }
+}
+//direct vvv rip from fileController.js suicune original method
+//vv probably needs to be revisted and re-written, but I'm blowing past that rn :)
+async function writeFileWithRetry(filePath, chunk, retries, retryDelay)
+{
+    return new Promise((resolve, reject) => {
+        const tryWrite = (retries) => {
+            try
+            {
+                fs.appendFileSync(filePath, chunk);
+                resolve();
+            } 
+            catch (error)
+            {
+                if (error.code === 'EBUSY' && retries > 0)
+                {
+                    console.error("File upload felt busy; retrying in "+retryDelay+" ms..",error);
+                    retries--;
+                    setTimeout(()=>{tryWrite(retries - 1)}, retryDelay);
+                }
+                else
+                {
+                    reject(error);
+                }
+            }
+        }
+
+        tryWrite(retries);
+    });
+}
+
 //at the end of the image uploading pipeline, create a DB entry to track it
 async function createImageDatabaseEntry(req, res)
 {
@@ -513,8 +643,11 @@ async function getGalleryById(req, res)
 
 module.exports = {
     createImageDatabaseEntry,
+    uploadFileChunkManually,
     getImageByUuid,
     generateThumbnailForImageByUuid,
+
+    //vv are these done? I don't recall. Review them
     createNewGallery,
     getGalleriesByUsername,
     getGalleryByUuid,

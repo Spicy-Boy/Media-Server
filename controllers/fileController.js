@@ -41,7 +41,6 @@ async function writeFileWithRetry(filePath, chunk, retries, retryDelay)
 
 async function uploadInChunks(req, res)
 {
-
     // const fileName = req.headers["file-name"];
     const fileName = decodeURIComponent(req.headers["file-name"]);
     const chunkId = req.headers["chunk-id"];

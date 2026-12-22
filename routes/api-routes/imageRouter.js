@@ -15,6 +15,7 @@ const {
     createImageDatabaseEntry,
     getImageByUuid,
     generateThumbnailForImageByUuid,
+    uploadFileChunkManually,
 
     getImagesByUsername,
     sendImageByMongoId,
@@ -24,6 +25,8 @@ const {
     updateGalleryWithMongoIds
 
 } = require("../../controllers/imageController");
+
+router.post("/uploadFileChunkManually", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, uploadFileChunkManually);
 
 router.post("/uploadImageWithMulter", validateLogin, updateUserPermissionsAndFiles, validateIsUploader,
 (req, res, next) => {

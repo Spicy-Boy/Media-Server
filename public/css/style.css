@@ -652,6 +652,32 @@ header {
     text-align: center;
 }
 
+.console-upload-cancel-button {
+
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    /* padding-bottom: 5px; */
+    /* padding-right: 1px; */
+    padding-left: 10px;
+    padding-right: 10px;
+    margin: 0;
+    border: 1px solid #000000;
+    /* font-family: system-ui, -apple-system, sans-serif; */
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+
+    text-align: center;
+
+    display: inline-flex;
+    align-items: center;     /* vertical */
+    justify-content: center;  /* horizontal */
+    /* padding: 0 12px; */
+    /* line-height: 1; */
+}
+
 #display-user-galleries {
     width: 300px;
 }
