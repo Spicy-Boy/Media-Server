@@ -71,7 +71,7 @@ async function addSegmentedMessageToConsole(segmentedMessage)
         }
         if (seg.className)
         {
-            span.classname = seg.className;
+            span.className = seg.className;
         }
         newMessageDiv.appendChild(span);
     }
@@ -83,4 +83,7 @@ async function addSegmentedMessageToConsole(segmentedMessage)
     {
         consoleWindow.scrollTop = consoleWindow.scrollHeight;
     }
+
+    //TESTER VVV
+    // addSegmentedMessageToConsole(["> ", {text: "TEST", color: "red"}, {text: "TEST", color: "green"}, {text: "TEST", color: "blue"}, {text: "TEST :)", color: "pink", className: "spicy-weird"}]);
 }

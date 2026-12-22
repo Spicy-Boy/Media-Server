@@ -12,14 +12,15 @@ async function uploadIndividualFile(file, fileNo)
     {
         fileName: file.name,
         fileSize: file.size,
-        isCanceled: false,
-        cancelReason: ""
+        isCanceled: false
     }
 
-    console.log(file.type);
+    //TESTER vvv
+    // console.log(file.type);
     if (isFileImage(file))
     {
         // addMessageToConsole("> ["+file.fileNo+"] uploading as image.");
+        uploadImageFile(file, fileNo);
     }
     else if(isFileMP4(file))
     {
@@ -28,9 +29,22 @@ async function uploadIndividualFile(file, fileNo)
     else
     {
         // addMessageToConsole("> ["+file.fileNo+"] REJECTED. Unsupported file type?");
-        addSegmentedMessageToConsole(["> ["+file.fileNo+"] ", {text: "REJECTED", color: "red"}, ". Unsupported file type?"]);
+        addSegmentedMessageToConsole(["> ["+file.fileNo+"] ", {text: "REJECTED", color: "red"}, ". Unsupported file type?"]);W
     }
-    
+
+}
+
+async function uploadImageFile(file, fileNo)
+{
+    let CHUNK_SIZE = 0;
+    CHUNK_SIZE = 1048576; //1 MiB (real mb?)
+
+    const chunkCount = Math.ceil(file.size/CHUNK_SIZE);
+    addMessageToConsole(`> [${fileNo}] Initializing upload for: ${file.name}`);
+    addMessageToConsole(`> [${fileNo}] Uploading ${chunkCount} chunks of ${CHUNK_SIZE} bytes each.`);
+
+
+
 
 }
 

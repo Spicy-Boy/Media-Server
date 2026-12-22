@@ -45,8 +45,7 @@ fileUploadButton.addEventListener('click', () => {
         console.log('Formatted lastModified:',fileDate.toLocaleString());
         // END FILE TESTER ^^^
 
-        console.log('['+fileNo+'] PREPARING to UPLOAD:',file.name);
-        addMessageToConsole(`> [${fileNo}] Uploading: ${file.name}`);
+        console.log('['+fileNo+'] Preparing to upload:',file.name);
 
         //vv from galleryUploadLogic.js
         uploadIndividualFile(file, fileNo);
