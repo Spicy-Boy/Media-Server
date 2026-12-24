@@ -23,11 +23,11 @@ async function uploadIndividualFile(file, fileNo)
     if (isFileImage(file))
     {
         // addMessageToConsole("> ["+file.fileNo+"] uploading as image.");
-        uploadImageFile(file, fileNo);
+        await uploadImageFile(file, fileNo);
     }
     else if(isFileMP4(file))
     {
-        addMessageToConsole("MP4 FILE UPLOAD NOT YET SUPPORTED! WIP.");
+        await uploadImageFile(file, fileNo);
     }
     else
     {
@@ -87,7 +87,7 @@ async function uploadImageFile(file, fileNo)
 
                 if (result.uploadComplete)
                 {
-                    addSegmentedMessageToConsole(["> Server: ", {text: "FINISHED", color: "green"}, "! "+result.message]);
+                    addSegmentedMessageToConsole([`> SERVER: [${fileNo}]`, {text: "FINISHED", color: "green"}, "! "+result.message]);
                 }
             }
             else

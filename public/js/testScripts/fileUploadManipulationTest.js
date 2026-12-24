@@ -22,7 +22,7 @@ let fileUploadButton = document.getElementById('button-test-file-upload'); //the
 //on page load vv
 let fileNo = 1;
 
-fileUploadButton.addEventListener('click', () => {
+fileUploadButton.addEventListener('click', async () => {
     let files = fileInput.files;
 
     if (files.length > 1)
@@ -46,8 +46,15 @@ fileUploadButton.addEventListener('click', () => {
 
         console.log('['+fileNo+'] Preparing to upload:',file.name);
 
-        //vv from galleryUploadLogic.js
-        uploadIndividualFile(file, fileNo);
+        try
+        {
+            //vv from galleryUploadLogic.js
+            await uploadIndividualFile(file, fileNo);
+        }
+        catch(error)
+        {
+            console.log('ERROR?',error);
+        }
 
         fileNo++;
     }
