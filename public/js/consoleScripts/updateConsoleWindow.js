@@ -38,30 +38,32 @@ async function addMessageToConsole(message)
     }
 }
 
-async function addMessageWithButtonToConsole(message, fileNo)
-{
-    const newMessageDiv = document.createElement('div');
-    newMessageDiv.classList.add('console-entry');
+//vvv DEFUNCT, looked so ugly and was hard to actually click
+//instead (for now), use /cancel # to cancel an upload
+// async function addMessageWithButtonToConsole(message, fileNo)
+// {
+//     const newMessageDiv = document.createElement('div');
+//     newMessageDiv.classList.add('console-entry');
 
-    newMessageDiv.appendChild(document.createTextNode(message));
+//     newMessageDiv.appendChild(document.createTextNode(message));
 
-    const span = document.createElement('span');
-    const cancelButton = document.createElement('button');
-    cancelButton.innerText = "X";
-    cancelButton.id = "cancel"+fileNo;
-    cancelButton.className = "console-upload-cancel-button";
-    cancelButton.setAttribute("aria-label", `Cancel upload for ${fileNo}`);
+//     const span = document.createElement('span');
+//     const cancelButton = document.createElement('button');
+//     cancelButton.innerText = "X";
+//     cancelButton.id = "cancel"+fileNo;
+//     cancelButton.className = "console-upload-cancel-button";
+//     cancelButton.setAttribute("aria-label", `Cancel upload for ${fileNo}`);
 
-    span.appendChild(cancelButton);
-    newMessageDiv.appendChild(span);
-    consoleWindow.appendChild(newMessageDiv);
+//     span.appendChild(cancelButton);
+//     newMessageDiv.appendChild(span);
+//     consoleWindow.appendChild(newMessageDiv);
 
-    //snap to latest messages
-    if (snapToConsoleHeight)
-    {
-        consoleWindow.scrollTop = consoleWindow.scrollHeight;
-    }
-}
+//     //snap to latest messages
+//     if (snapToConsoleHeight)
+//     {
+//         consoleWindow.scrollTop = consoleWindow.scrollHeight;
+//     }
+// }
 
 async function addSegmentedMessageToConsole(segmentedMessage)
 {

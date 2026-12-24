@@ -20,7 +20,7 @@
     </style>
 
 </head>
-<body>
+<body style="max-width: 95%; display: flex; flex-direction: column; align-items: center;">
     <center><p>Are you supposed to be in here?</p></center>
     
     <div id="console-container">    
@@ -53,6 +53,9 @@
                 > yeah?
             </div> -->
 
+        </div>
+        <div id="console-command-line">
+            <input id="command-line" class="command-line-full-width">
         </div>
     </div>
 
@@ -105,6 +108,7 @@
 <script src="/js/consoleScripts/updateConsoleWindow.js"></script>
 <script src="../js/galleryScripts/galleryUploadLogic.js"></script>
 <script src="../js/testScripts/fileUploadManipulationTest.js"></script>
+<script src="../js/consoleScripts/parseConsoleCommands.js"></script>
 
 
 </html>

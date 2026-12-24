@@ -37,7 +37,6 @@ fileUploadButton.addEventListener('click', () => {
 
     for (const file of files)
     {
-
         //FILE TESTERS vvv
         console.log('Selected file:', file);
         const fileDate = new Date(file.lastModified);

@@ -43,25 +43,29 @@ async function uploadFileChunkManually(req, res)
         if (fs.existsSync(filePath) && chunkId == 0)
         {
             console.log('MEDIA UPLOAD: File name '+fileName+' already exists in mailbox, deleting...');
-            await fs.unlink(filePath, (error) => {
-                if (error)
+            try
+            {
+                await fs2.unlink(filePath);
+                console.log('MEDIA UPLOAD: Successfully removed '+fileName+" from disc as part of overwrite!");
+            }
+            catch (error)
+            {
+                if (error.code !== "ENOENT")
                 {
                     console.error("MEDIA UPLOAD: File deletion from disc failed! Not saving changes to database.",error);
-                    return res.status(500).send(`Internal overwrite failure 1. CALL ADMIN!`);
+                    return res.status(500).json({ success: false, message: "Internal overwrite failure."});
                 }
-                else
-                {
-                    console.log('MEDIA UPLOAD: Successfully removed '+fileName+" from disc as part of overwrite!");
-                }
-            });
+            }
 
             //WIP: manage database entries too.. if the file has the same name as another, how should that be handled? Should file be renamed for upload?
         }
 
-        req.on("data", async (chunk) => {
+        const writePromises = [];
+
+        req.on("data", (chunk) => {
             try
             {
-                await writeFileWithRetry(filePath, chunk, retries, retryDelay);
+                writePromises.push(writeFileWithRetry(filePath, chunk, retries, retryDelay));
             }
             catch (error)
             {
@@ -70,25 +74,39 @@ async function uploadFileChunkManually(req, res)
             }
         });
 
-        req.on("end", () => {
-            console.log(`MEDIA UPLOAD: Finished receiving chunk ${chunkId+1}/${chunkCount} of ${fileName}`);
-
-            if (Number(chunkId)+1 == chunkCount)
+        req.on("end", async () => {
+            //TESTER vvv
+            // console.log(`MEDIA UPLOAD: Finished receiving chunk ${chunkId+1}/${chunkCount} of ${fileName}`);
+            try
             {
-                console.log("MEDIA UPLOAD: Upload of "+fileName+" complete.");
-                res.status(200).json({
-                    success: true,
-                    message: `Upload of ${fileName} complete!`,
-                    uploadComplete: true
-                });
+                await Promise.all(writePromises);
+
+                if (Number(chunkId)+1 == chunkCount)
+                {
+                    console.log("MEDIA UPLOAD: Upload of "+fileName+" complete.");
+                    res.status(200).json({
+                        success: true,
+                        message: `Upload of ${fileName} complete.`,
+                        uploadComplete: true
+                    });
+                }
+                else {
+                    res.status(200).json({
+                        success: true,
+                        message: `Finished uploading chunk #${chunkId+1}/${chunkCount}!`,
+                        uploadComplete: false
+                    });
+                }
             }
-            else {
-                res.status(200).json({
-                    success: true,
-                    message: `Finished uploading chunk #${chunkId+1}/${chunkCount}`,
+            catch (error)
+            {
+                res.status(500).json({
+                    success: false,
+                    message: `Failed to upload #${chunkId+1}/${chunkCount}!`,
                     uploadComplete: false
                 });
             }
+
         });
 
         req.on("error", err => {
