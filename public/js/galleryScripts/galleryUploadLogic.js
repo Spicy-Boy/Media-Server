@@ -32,7 +32,7 @@ async function uploadIndividualFile(file, fileNo)
     else
     {
         // addMessageToConsole("> ["+file.fileNo+"] REJECTED. Unsupported file type?");
-        addSegmentedMessageToConsole(["> ["+file.fileNo+"] ", {text: "REJECTED", color: "red"}, ". Unsupported file type?"]);
+        addSegmentedMessageToConsole(["> ["+file.fileNo+"] ", {text: "REJECTED", color: "red"}, ` ${file.name}. Unsupported file type?`]);
     }
 
 }
