@@ -28,6 +28,9 @@ const {
 
 router.post("/uploadFileChunkManually", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, uploadFileChunkManually);
 
+router.post("/createImageDatabaseEntry", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, createImageDatabaseEntry);
+
+//vv deprecated in favor of manual chunked upload, but could still be helpful!
 router.post("/uploadImageWithMulter", validateLogin, updateUserPermissionsAndFiles, validateIsUploader,
 (req, res, next) => {
     uploadImageForGalleryWithMulter.single("uploaded_file")(req, res, (error) => {

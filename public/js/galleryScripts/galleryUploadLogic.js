@@ -23,10 +23,20 @@ async function uploadIndividualFile(file, fileNo)
     if (isFileImage(file))
     {
         // addMessageToConsole("> ["+file.fileNo+"] uploading as image.");
-        await uploadImageFile(file, fileNo);
+        let uploadSuccess = await uploadImageFile(file, fileNo);
+        let databaseSuccess = false;
+
+        if (uploadSuccess)
+        {
+            databaseSuccess = await requestDatabaseEntryForImage(file, fileNo);
+        }
+
+        if (databaseSuccess && gener)
+
     }
     else if(isFileMP4(file))
     {
+        //vv generic method, uploads any file regardless of image or video... poor method name lol!
         await uploadImageFile(file, fileNo);
     }
     else
@@ -87,7 +97,9 @@ async function uploadImageFile(file, fileNo)
 
                 if (result.uploadComplete)
                 {
-                    addSegmentedMessageToConsole([`> SERVER: [${fileNo}]`, {text: "FINISHED", color: "green"}, "! "+result.message]);
+                    addSegmentedMessageToConsole([`> SERVER: [${fileNo}] `, {text: "FINISHED", color: "green"}, "! "+result.message]);
+
+                    return true;
                 }
             }
             else
@@ -110,10 +122,45 @@ async function uploadImageFile(file, fileNo)
             {
                 addMessageToConsole(`> [${fileNo}] UPLOAD FAILED SOMEHOW...`);
             }
-            return;
         }
 
     }
+
+    return false;
+}
+
+async function requestDatabaseEntryForImage(file, fileNo)
+{
+    addMessageToConsole(`> [${fileNo}] Preparing database entry for new upload.`)
+    const formData = new FormData();
+
+    formData.append("fileName", encodeURIComponent(file.name));
+    formData.append("lastModified", file.lastModified);
+    formData.append("fileType", file.type);
+
+    const response = await fetch("/api/image/createImageDatabaseEntry", {
+        method: "POST",
+        body: formData,
+    });
+
+    const result = await response.json();
+    if (result.success)
+    {
+        console.log('Successfully created database entry for '+file.name);
+        addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
+
+        //if uploading directly to a gallery, you can save the metadata from the response for use in the next stage vvv
+        // imagesForGallery.push(result.image);
+    }
+    else
+    {
+        console.log('Failed to creat database entry for '+file.name);
+        addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
+    }
+}
+
+async function requestThumbnailForImage(file, fileNo)
+{
 
 }
 

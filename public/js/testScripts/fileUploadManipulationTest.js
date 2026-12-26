@@ -50,6 +50,8 @@ fileUploadButton.addEventListener('click', async () => {
         {
             //vv from galleryUploadLogic.js
             await uploadIndividualFile(file, fileNo);
+
+            // let imagesForGallery = [];
         }
         catch(error)
         {

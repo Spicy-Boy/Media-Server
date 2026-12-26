@@ -158,19 +158,22 @@ async function writeFileWithRetry(filePath, chunk, retries, retryDelay)
     });
 }
 
-//at the end of the image uploading pipeline, create a DB entry to track it
+//after uploading an image, create an entry to track it
 async function createImageDatabaseEntry(req, res)
 {
     //Note for future:
-    //user's can upload duplicate files, and a new database entry will be created for each upload even if only one actual unique file exists... this could get messy and should be fixed sometime
+    //user's can upload duplicate file names, and a new database entry will be created for each upload even if only one actual unique file exists... this could get messy and should be fixed sometime
+    //SOLUTION? Just rename a duplicate file server side with a 1 added to the end?
     try
     {
         // TESTER vvv
         // console.log('Greetings from createImageDatabaseEntry');
 
-        const filePath = req.file.path;
-        const fileName = req.file.originalname;
-        const fileCreationDate = req.body.lastModified;
+        const fileName = decodeURIComponent(req.body.fileName);
+        const fileLastModified = req.body.lastModified;
+
+        //vv file path is constructed based on env variables
+        const filePath = process.env.MEDIA_DELIVERY_LOCATION+"/"+username+"_media/"+fileName;
 
         const fileStats = fs.statSync(filePath);
 
@@ -191,9 +194,9 @@ async function createImageDatabaseEntry(req, res)
             imgSize: fileStats.size,
             imgWidth: width,
             imgHeight: height,
-            imgDate: fileCreationDate,
+            imgDate: fileLastModified,
             dateUploaded: new Date(),
-            imgFileType: req.file.mimetype,
+            imgFileType: req.body.fileType,
             locations: locations,
             username: req.session.activeUser.username,
             imgId: uuid,
@@ -201,7 +204,8 @@ async function createImageDatabaseEntry(req, res)
 
         await newImage.save();
 
-        let messageToUser = "Successfully uploaded "+fileName+".";
+        let messageToUser = "Successfully created database image entry for "+fileName+".";
+        console.log("MEDIA UPLOAD: Successfully created database entry for image "+fileName+".");
 
         res.status(201).json({
             success: true,
