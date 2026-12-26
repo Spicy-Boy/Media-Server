@@ -31,7 +31,11 @@ async function uploadIndividualFile(file, fileNo)
             databaseSuccess = await requestDatabaseEntryForImage(file, fileNo);
         }
 
-        if (databaseSuccess && gener)
+        //vv autoGenerateThumbnails is a console variable that can be toggled.
+        if (databaseSuccess && autoGenerateThumbnails)
+        {
+            
+        }
 
     }
     else if(isFileMP4(file))
