@@ -168,9 +168,12 @@ async function createImageDatabaseEntry(req, res)
     {
         // TESTER vvv
         // console.log('Greetings from createImageDatabaseEntry');
+        // console.log('REQ: ',req.headers);
 
-        const fileName = decodeURIComponent(req.body.fileName);
-        const fileLastModified = req.body.lastModified;
+        const fileName = decodeURIComponent(req.headers.filename);
+        const fileLastModified = req.headers.lastmodified;
+
+        let username = req.session.activeUser.username;
 
         //vv file path is constructed based on env variables
         const filePath = process.env.MEDIA_DELIVERY_LOCATION+"/"+username+"_media/"+fileName;
@@ -198,7 +201,7 @@ async function createImageDatabaseEntry(req, res)
             dateUploaded: new Date(),
             imgFileType: req.body.fileType,
             locations: locations,
-            username: req.session.activeUser.username,
+            username: username,
             imgId: uuid,
         });
 
@@ -232,7 +235,7 @@ async function createImageDatabaseEntry(req, res)
 
         res.status(400).json({
           success: false,
-          message: "Failed to create database entry for "+fileName+". CONTACT ADMIN!"
+          message: "Failed to create database entry. CONTACT ADMIN!"
         });
     }
 }

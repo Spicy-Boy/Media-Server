@@ -34,7 +34,7 @@ async function uploadIndividualFile(file, fileNo)
         //vv autoGenerateThumbnails is a console variable that can be toggled.
         if (databaseSuccess && autoGenerateThumbnails)
         {
-            
+
         }
 
     }
@@ -138,20 +138,31 @@ async function requestDatabaseEntryForImage(file, fileNo)
     addMessageToConsole(`> [${fileNo}] Preparing database entry for new upload.`)
     const formData = new FormData();
 
-    formData.append("fileName", encodeURIComponent(file.name));
+    // formData.append("fileName", encodeURIComponent(file.name));
     formData.append("lastModified", file.lastModified);
     formData.append("fileType", file.type);
 
     const response = await fetch("/api/image/createImageDatabaseEntry", {
         method: "POST",
-        body: formData,
+        headers: {
+            "fileName": encodeURIComponent(file.name), //encode name to allow strange characters
+            "lastModified": file.lastModified,
+            // "fileType": file.type
+        }
     });
 
     const result = await response.json();
     if (result.success)
     {
         console.log('Successfully created database entry for '+file.name);
+        console.log('File uuid: ',result.image.imgId);
         addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
+
+        const response2 = await fetch("/api/image/getImageByUuid/"+result.image.imgId, {
+        method: "GET" });
+
+        const result2 = await response2.json();
+        console.log('ENTRY?',result2);
 
         //if uploading directly to a gallery, you can save the metadata from the response for use in the next stage vvv
         // imagesForGallery.push(result.image);
