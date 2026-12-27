@@ -9,6 +9,7 @@ const mongoose = require("mongoose");
 const sharp = require('sharp');
 const path = require("path");
 const { v4: uuidv4 } = require('uuid');
+const ffprobe = require('ffprobe');
 
 //vvv almost an identical rip of "uploadInChunks" function from fileController.js, the original suicune chunked upload method
 async function uploadFileChunkManually(req, res)
@@ -238,6 +239,27 @@ async function createImageDatabaseEntry(req, res)
           message: "Failed to create database entry. CONTACT ADMIN!"
         });
     }
+}
+
+async function createVideoDatabaseEntry(req, res)
+{
+    try
+    {
+        const fileName = decodeURIComponent(req.headers.filename);
+        const fileLastModified = req.headers.lastmodified;
+
+        let username = req.session.activeUser.username;
+
+        const filePath = process.env.MEDIA_DELIVERY_LOCATION+"/"+username+"_media/"+fileName;
+
+        
+
+    }
+    catch(error)
+    {
+
+    }
+
 }
 
 //retrieves a single image by its unique number generated upon creation

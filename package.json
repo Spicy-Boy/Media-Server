@@ -21,6 +21,7 @@
     "exif-parser": "^0.1.12",
     "express": "^4.19.2",
     "express-session": "^1.18.0",
+    "ffprobe": "^1.1.2",
     "jsonwebtoken": "^9.0.2",
     "method-override": "^3.0.0",
     "mongoose": "^8.3.4",
