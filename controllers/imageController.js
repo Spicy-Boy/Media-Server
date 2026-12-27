@@ -797,6 +797,7 @@ async function getGalleryById(req, res)
 
 module.exports = {
     createImageDatabaseEntry,
+    createVideoDatabaseEntry,
     uploadFileChunkManually,
     getImageByUuid,
     generateThumbnailForImageByUuid,

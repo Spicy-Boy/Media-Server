@@ -13,6 +13,7 @@ const {
 
 const {
     createImageDatabaseEntry,
+    createVideoDatabaseEntry,
     getImageByUuid,
     generateThumbnailForImageByUuid,
     uploadFileChunkManually,
@@ -29,6 +30,8 @@ const {
 router.post("/uploadFileChunkManually", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, uploadFileChunkManually);
 
 router.post("/createImageDatabaseEntry", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, createImageDatabaseEntry);
+
+router.post("/createVideoDatabaseEntry", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, createVideoDatabaseEntry)
 
 //vv deprecated in favor of manual chunked upload, but could still be helpful!
 router.post("/uploadImageWithMulter", validateLogin, updateUserPermissionsAndFiles, validateIsUploader,
