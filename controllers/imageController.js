@@ -9,7 +9,12 @@ const mongoose = require("mongoose");
 const sharp = require('sharp');
 const path = require("path");
 const { v4: uuidv4 } = require('uuid');
+
 const ffprobe = require('ffprobe');
+//vv pure GPT suggestion, hopefully doesn't backfire
+const { execFile } = require('child_process');
+const { promisify } = require('util');
+const execFileAsync = promisify(execFile);
 
 //vvv almost an identical rip of "uploadInChunks" function from fileController.js, the original suicune chunked upload method
 async function uploadFileChunkManually(req, res)
@@ -173,6 +178,7 @@ async function createImageDatabaseEntry(req, res)
 
         const fileName = decodeURIComponent(req.headers.filename);
         const fileLastModified = req.headers.lastmodified;
+        const fileType = req.headers.filetype;
 
         let username = req.session.activeUser.username;
 
@@ -195,12 +201,12 @@ async function createImageDatabaseEntry(req, res)
 
         const newImage = new Image({
             name: fileName,
-            imgSize: fileStats.size,
+            size: fileStats.size,
             imgWidth: width,
             imgHeight: height,
-            imgDate: fileLastModified,
+            lastModified: fileLastModified,
             dateUploaded: new Date(),
-            imgFileType: req.body.fileType,
+            fileType: fileType,
             locations: locations,
             username: username,
             imgId: uuid,
@@ -247,12 +253,11 @@ async function createVideoDatabaseEntry(req, res)
     {
         const fileName = decodeURIComponent(req.headers.filename);
         const fileLastModified = req.headers.lastmodified;
-
-        let username = req.session.activeUser.username;
-
-        const filePath = process.env.MEDIA_DELIVERY_LOCATION+"/"+username+"_media/"+fileName;
-
+        const fileType = req.headers.filetype;
         
+        let username = req.session.activeUser.username;
+        
+        const filePath = process.env.MEDIA_DELIVERY_LOCATION+"/"+username+"_media/"+fileName;
 
     }
     catch(error)
@@ -260,6 +265,60 @@ async function createVideoDatabaseEntry(req, res)
 
     }
 
+}
+
+//complete rip from chatgpt... hope it works!
+//vv this function reads a video file and get info, including width, height, rotation
+async function getVideoMetadata(filePath)
+{
+    const { stdout } = await execFileAsync('ffprobe', [
+        '-v', 'error',
+        '-select_streams', 'v:0',
+        '-show_entries', 'stream=width,height:stream_tags=rotate:stream_side_data=rotation:format=duration',
+        '-of', 'json',
+        filePath
+    ]);
+
+    const data = JSON.parse(stdout);
+
+    if (!data.streams || data.streams.length === 0)
+    {
+        throw new Error('No video stream found.');
+    }
+
+    const stream = data.streams[0];
+
+    let rotation = 0;
+
+    if (stream.side_data_list)
+    {
+        const rotationData = stream.side_data_list.find(
+            item => item.rotation !== undefined
+        );
+
+        if (rotationData)
+        {
+            rotation = rotationData.rotation;
+        }
+    }
+
+    if (rotation === 0 && stream.tags && stream.tags.rotate)
+    {
+        rotation = parseInt(stream.tags.rotate, 10) || 0;
+    }
+
+    rotation = ((rotation % 360) + 360) % 360;
+
+    // Get runtime in seconds
+    const duration = parseFloat(data.format.duration);
+
+    return {
+        width: stream.width,
+        height: stream.height,
+        rotation: rotation,
+        isRotated: rotation === 90 || rotation === 270,
+        duration: duration
+    };
 }
 
 //retrieves a single image by its unique number generated upon creation
@@ -299,15 +358,15 @@ async function generateThumbnailForImageByUuid(req, res)
     {
         const image = await Image.findOne({ imgId });
 
-        const filePath = path.resolve(process.env.IMAGE_DELIVERY_LOCATION+"/"+image.username+"_images/"+image.name);
+        const filePath = path.resolve(process.env.MEDIA_DELIVERY_LOCATION+"/"+image.username+"_media/"+image.name);
 
         //create thumbnail path
-        const thumbnailDirectoryPath = process.env.IMAGE_DELIVERY_LOCATION+"/"+image.username+"_images/thumbnails"
+        const thumbnailDirectoryPath = process.env.MEDIA_DELIVERY_LOCATION+"/"+image.username+"_media/thumbnails"
         //tries to make the /thumbnails directory if it doesn't exist yet vv
         await fs2.mkdir(thumbnailDirectoryPath, { recursive: true });
 
         // vvv thumbnail is saved under the image's uuid as a jpg
-        const newThumbnailPath = path.resolve(process.env.IMAGE_DELIVERY_LOCATION+"/"+image.username+"_images/thumbnails/"+image.imgId+".jpg"); 
+        const newThumbnailPath = path.resolve(process.env.MEDIA_DELIVERY_LOCATION+"/"+image.username+"_media/thumbnails/"+image.imgId+".jpg"); 
     
         await sharp(filePath).resize(150, 150, {
             fit: 'fill', //fills square, distorts image
@@ -460,7 +519,7 @@ async function sendImageByMongoId(req, res)
 
         // image location --> process.env.IMAGE_DELIVERY_LOCATION+"/"+img.username+"_images/"+img.name;
 
-        const filePath = path.resolve(process.env.IMAGE_DELIVERY_LOCATION+"/"+image.username+"_images/"+image.name);
+        const filePath = path.resolve(process.env.MEDIA_DELIVERY_LOCATION+"/"+image.username+"_media/"+image.name);
 
         //TESTER vv
         // console.log('FILEPATH:',filePath);

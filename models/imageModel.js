@@ -17,10 +17,10 @@ const imageSchema = new mongoose.Schema(
             required: true,
             default: uuidv4
         },
-        imgSize: Number, //in bytes
+        size: Number, //in bytes
         imgWidth: Number,
         imgHeight: Number,
-        imgDate: { //the original lastModified date of uploaded file converted to a Date
+        lastModified: { //the original lastModified date of uploaded file converted to a Date
             //allows one to organize photos by date taken.. obviously not perfect because the user may manipulate the file before uploading
             type: Date,
             required: true
@@ -30,7 +30,7 @@ const imageSchema = new mongoose.Schema(
             required: true,
             default: Date.now
         },
-        imgFileType: String,
+        fileType: String,
         locations:[ //a list of locations to keep track of all file paths a file will go through in its life
             {
                 location: String, //a file path 

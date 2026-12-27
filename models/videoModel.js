@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 const { v4: uuidv4 } = require('uuid');
 
-const imageSchema = new mongoose.Schema(
+const videoSchema = new mongoose.Schema(
     {
         name: {
             type: String,
@@ -13,15 +13,16 @@ const imageSchema = new mongoose.Schema(
             type: String,
             required: true,
         },
-        vidId: {
+        imgId: { //same name as imageModel for ease
             type: String,
             required: true,
             default: uuidv4
         },
-        imgSize: Number, //in bytes
-        imgWidth: Number, //aspect ratio of video??
-        imgHeight: Number,
-        imgDate: { //the original lastModified date of uploaded file converted to a Date
+        size: Number, //in bytes 
+        vidWidth: Number, //aspect ratio of video??
+        vidHeight: Number,
+        runtime: Number,
+        lastModified: { //the original lastModified date of uploaded file converted to a Date
             //allows one to organize photos by date taken
             type: Date,
             required: true
@@ -30,18 +31,16 @@ const imageSchema = new mongoose.Schema(
             type: Date,
             required: true
         },
-        imgFileType: String, //videos like mp4
+        fileType: String, //videos like mp4
         location: String, //a file path 
         //file location is saved just in case the .env mail delivery location changes, or some other disaster. This keeps a record of where the file was uploaded originally to aid in future recovery efforts
         hasThumbnail: {
             type: Boolean, //set to true once the thumbnail is complete
             default: false,
         },
-        thumbnailLocation: String, //a file path to original location of thumbnail upon first creation
-        
     }
 )
 
-const Image = mongoose.model('Image', imageSchema)
+const Video = mongoose.model('Video', videoSchema)
 
-module.exports = Image;
+module.exports = Video;

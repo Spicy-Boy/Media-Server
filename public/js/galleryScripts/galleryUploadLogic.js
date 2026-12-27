@@ -24,17 +24,19 @@ async function uploadIndividualFile(file, fileNo)
     {
         // addMessageToConsole("> ["+file.fileNo+"] uploading as image.");
         let uploadSuccess = await uploadImageFile(file, fileNo);
-        let databaseSuccess = false;
+        // let databaseSuccess = false;
+        let newImgUuid;
+
 
         if (uploadSuccess)
         {
-            databaseSuccess = await requestDatabaseEntryForImage(file, fileNo);
+            newImgUuid = await requestDatabaseEntryForImage(file, fileNo);
         }
 
         //vv autoGenerateThumbnails is a console variable that can be toggled.
-        if (databaseSuccess && autoGenerateThumbnails)
+        if (newImgUuid && autoGenerateThumbnails)
         {
-            requestThumbnailForImage(file, fileNo);
+            requestThumbnailForImage(file, fileNo, newImgUuid);
         }
 
     }
@@ -42,11 +44,11 @@ async function uploadIndividualFile(file, fileNo)
     {
         //vv generic method, uploads any file regardless of image or video... poor method name lol!
         let uploadSuccess = await uploadImageFile(file, fileNo);
-        let databaseSuccess = false;
+        let newImgUuid;
 
         if (uploadSuccess)
         {
-            databaseSuccess = await requestDatabaseEntryForVideo(file, fileNo);
+            newImgUuid = await requestDatabaseEntryForVideo(file, fileNo);
         }
     }
     else
@@ -103,7 +105,7 @@ async function uploadImageFile(file, fileNo)
             const result = await response.json();
             if (result.success)
             {
-                addMessageToConsole(`> SERVER: [${fileNo}] Progress- successfully uploaded chunk #${chunkId+1}/${chunkCount}..`);
+                addMessageToConsole(`> SERVER: [${fileNo}] Progress- #${chunkId+1}/${chunkCount}..`);
 
                 if (result.uploadComplete)
                 {
@@ -126,11 +128,13 @@ async function uploadImageFile(file, fileNo)
 
             if (error.name === 'AbortError')
             {
-                addMessageToConsole(`> [${fileNo}] CANCELED UPLOAD!`);
+                console.log('Manually canceled?');
+                addSegmentedMessageToConsole([`> [${fileNo}] `, {text: "CANCELED", color: "red"}, "!"]);
+                break;
             }
             else
             {
-                addMessageToConsole(`> [${fileNo}] UPLOAD FAILED SOMEHOW...`);
+                addSegmentedMessageToConsole([`> [${fileNo}] `, {text: "FAILED", color: "red"}, "! Did server connection time out?"]);
             }
         }
 
@@ -141,19 +145,19 @@ async function uploadImageFile(file, fileNo)
 
 async function requestDatabaseEntryForImage(file, fileNo)
 {
-    addMessageToConsole(`> [${fileNo}] Preparing database entry for new upload.`)
+    addMessageToConsole(`> [${fileNo}] Preparing database entry for new upload..`)
     const formData = new FormData();
 
     // formData.append("fileName", encodeURIComponent(file.name));
-    formData.append("lastModified", file.lastModified);
-    formData.append("fileType", file.type);
+    // formData.append("lastModified", file.lastModified);
+    // formData.append("fileType", file.type);
 
     const response = await fetch("/api/image/createImageDatabaseEntry", {
         method: "POST",
         headers: {
-            "fileName": encodeURIComponent(file.name), //encode name to allow strange characters
-            "lastModified": file.lastModified,
-            // "fileType": file.type
+            "filename": encodeURIComponent(file.name), //encode name to allow strange characters
+            "lastmodified": file.lastModified,
+            "filetype": file.type
         }
     });
 
@@ -162,7 +166,7 @@ async function requestDatabaseEntryForImage(file, fileNo)
     {
         console.log('Successfully created database entry for '+file.name);
         console.log('File uuid: ',result.image.imgId);
-        addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
+        addMessageToConsole(`> SERVER: [${fileNo}] ${result.message}`);
 
         //TESTER fetch newly created entry VVV
         // const response2 = await fetch("/api/image/getImageByUuid/"+result.image.imgId, {
@@ -172,50 +176,81 @@ async function requestDatabaseEntryForImage(file, fileNo)
 
         //if uploading directly to a gallery, you can save the metadata from the response for use in the next stage vvv
         // imagesForGallery.push(result.image);
+
+        console.log('Retrieved image uuid from server:',result.image.imgId);
+        return result.image.imgId;
     }
     else
     {
         console.log('Failed to create database entry for '+file.name);
         addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
     }
+    return null; //sets newImgUuid to null to bypass thumbnail generation
 }
 
 async function requestDatabaseEntryForVideo(file, fileNo)
 {
-    addMessageToConsole(`> [${fileNo}] Preparing database entry for new upload.`)
-    const formData = new FormData();
+    addMessageToConsole(`> [${fileNo}] Preparing database entry for new video upload.`)
 
-    // formData.append("fileName", encodeURIComponent(file.name));
-    formData.append("lastModified", file.lastModified);
-    formData.append("fileType", file.type);
+    try
+    {
+        const response = await fetch("/api/image/createVideoDatabaseEntry", {
+            method: "POST",
+            headers: {
+                "fileName": encodeURIComponent(file.name), //encode name to allow strange characters
+                "lastModified": file.lastModified,
+                "fileType": file.type
+            }
+        });
 
-    const response = await fetch("/api/image/createVideoDatabaseEntry", {
-        method: "POST",
-        headers: {
-            "fileName": encodeURIComponent(file.name), //encode name to allow strange characters
-            "lastModified": file.lastModified,
-            // "fileType": file.type
+        const result = await response.json();
+        if (result.success)
+        {
+            console.log('Successfully created database entry for '+file.name);
+            console.log('File uuid: ',result.image.imgId);
+            addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
         }
-    });
-
-    const result = await response.json();
-    if (result.success)
-    {
-        console.log('Successfully created database entry for '+file.name);
-        console.log('File uuid: ',result.image.imgId);
-        addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
+        else
+        {
+            console.log('Failed to create database entry for '+file.name);
+            addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
+        }
     }
-    else
+    catch(error)
     {
-        console.log('Failed to create database entry for '+file.name);
-        addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
+        console.log('!! - Error during database entry creation:',error);
+        addSegmentedMessageToConsole(["> ",{text: "ERROR", color: "red"}, ": Server connection issue, failed to create database entry."])
     }
 
 }
 
-async function requestThumbnailForImage(file, fileNo)
+async function requestThumbnailForImage(file, fileNo, uuid)
 {
-    
+    addMessageToConsole(`> [${fileNo}] Preparing thumbnail for new upload..`);
+
+    try 
+    {
+        const response = await fetch("/api/image/generateThumbnailForImageByUuid/"+uuid, {
+            method: "POST"
+        });
+
+        const result = await response.json();
+
+        if (result.success)
+        {
+            addMessageToConsole(`> SERVER: [${fileNo}] ${result.message}`);
+        }
+        else
+        {
+            addMessageToConsole(`> SERVER: [${fileNo}] ${result.message}`);
+        }
+    }
+    catch(error)
+    {
+        console.log('!! - Error during thumbnail creation:',error);
+        addSegmentedMessageToConsole(["> ",{text: "ERROR", color: "red"}, ": Server connection issue, failed to create thumbnail."]);
+    }
+
 }
 
 function isFileMP4(file)
