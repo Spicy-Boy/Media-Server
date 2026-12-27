@@ -223,7 +223,7 @@ async function createImageDatabaseEntry(req, res)
             message: messageToUser,
             image: {
                 _id: newImage._id,
-                imgDate: newImage.imgDate,
+                imgDate: newImage.lastModified,
                 imgId: newImage.imgId,
             }
         });
@@ -284,7 +284,7 @@ async function createVideoDatabaseEntry(req, res)
             vidWidth: width,
             vidHeight: height,
             runtime: duration,
-            videoRotation: videoRotation,
+            videoRotation: rotation,
             isRotated: isRotated,
             rotation: rotation,
             lastModified: fileLastModified,
@@ -300,6 +300,11 @@ async function createVideoDatabaseEntry(req, res)
         res.status(201).json({
             success: true,
             message: "Successfully created database video entry for "+fileName+".",
+            image: {
+                _id: newVideo._id,
+                imgDate: newVideo.lastModified,
+                imgId: newVideo.imgId,
+            }
         });
 
     }
