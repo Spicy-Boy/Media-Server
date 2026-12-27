@@ -22,6 +22,14 @@ const videoSchema = new mongoose.Schema(
         vidWidth: Number, //aspect ratio of video??
         vidHeight: Number,
         runtime: Number,
+        videoRotation: {
+            type: Number,
+            default: 0
+        },
+        isRotated: {
+            type: Boolean,
+            default: false
+        },
         lastModified: { //the original lastModified date of uploaded file converted to a Date
             //allows one to organize photos by date taken
             type: Date,

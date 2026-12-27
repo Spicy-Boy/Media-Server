@@ -3,6 +3,7 @@ const fs2 = require('fs').promises; //uuhh lol
 
 const User = require("../models/userModel");
 const Image = require("../models/imageModel");
+const Video = require("../models/videoModel");
 const Gallery = require("../models/galleryModel");
 
 const mongoose = require("mongoose");
@@ -259,10 +260,57 @@ async function createVideoDatabaseEntry(req, res)
         
         const filePath = process.env.MEDIA_DELIVERY_LOCATION+"/"+username+"_media/"+fileName;
 
-    }
-    catch(error)
-    {
+        const fileStats = fs.statSync(filePath);
 
+        //vv extract video metadata using ffprobe
+        const metadata = await getVideoMetadata(filePath);
+
+        let width = metadata.width;
+        let height = metadata.height;
+        let rotation = metadata.rotation;
+        let isRotated = metadata.isRotated;
+        let duration = metadata.duration;
+
+        let uuid = uuidv4();
+
+        let locations = [];
+        locations.push({
+            location: filePath
+        });
+
+        const newVideo = new Video({
+            name: fileName,
+            size: fileStats.size,
+            vidWidth: width,
+            vidHeight: height,
+            runtime: duration,
+            videoRotation: videoRotation,
+            isRotated: isRotated,
+            rotation: rotation,
+            lastModified: fileLastModified,
+            dateUploaded: new Date(),
+            fileType: fileType,
+            locations: locations,
+            username: username,
+            imgId: uuid
+
+        });
+
+        await newVideo.save();
+        res.status(201).json({
+            success: true,
+            message: "Successfully created database video entry for "+fileName+".",
+        });
+
+    }
+    catch (error)
+    {
+        console.log('createVideoDatabaseEntry failed:',error);
+
+        res.status(400).json({
+          success: false,
+          message: "Failed to create database entry. CONTACT ADMIN!"
+        });
     }
 
 }

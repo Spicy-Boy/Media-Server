@@ -36,7 +36,7 @@ async function uploadIndividualFile(file, fileNo)
         //vv autoGenerateThumbnails is a console variable that can be toggled.
         if (newImgUuid && autoGenerateThumbnails)
         {
-            requestThumbnailForImage(file, fileNo, newImgUuid);
+            await requestThumbnailForImage(file, fileNo, newImgUuid);
         }
 
     }
