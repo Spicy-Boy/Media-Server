@@ -44,12 +44,18 @@ async function uploadIndividualFile(file, fileNo)
     {
         //vv generic method, uploads any file regardless of image or video... poor method name lol!
         let uploadSuccess = await uploadImageFile(file, fileNo);
-        let newImgUuid;
+        let newVidUuid;
 
         if (uploadSuccess)
         {
-            newImgUuid = await requestDatabaseEntryForVideo(file, fileNo);
+            newVidUuid = await requestDatabaseEntryForVideo(file, fileNo);
         }
+
+        if (newVidUuid && autoGenerateThumbnails)
+        {
+            await requestThumbnailForVideo(file, fileNo, newVidUuid);
+        }
+
     }
     else
     {
@@ -209,12 +215,16 @@ async function requestDatabaseEntryForVideo(file, fileNo)
             console.log('Successfully created database entry for '+file.name);
             console.log('File uuid: ',result.image.imgId);
             addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
+
+            return result.image.imgId;
         }
         else
         {
             console.log('Failed to create database entry for '+file.name);
             addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
         }
+
+        return null;
     }
     catch(error)
     {
@@ -231,6 +241,34 @@ async function requestThumbnailForImage(file, fileNo, uuid)
     try 
     {
         const response = await fetch("/api/image/generateThumbnailForImageByUuid/"+uuid, {
+            method: "POST"
+        });
+
+        const result = await response.json();
+
+        if (result.success)
+        {
+            addMessageToConsole(`> SERVER: [${fileNo}] ${result.message}`);
+        }
+        else
+        {
+            addMessageToConsole(`> SERVER: [${fileNo}] ${result.message}`);
+        }
+    }
+    catch(error)
+    {
+        console.log('!! - Error during thumbnail creation:',error);
+        addSegmentedMessageToConsole(["> ",{text: "ERROR", color: "red"}, ": Server connection issue, failed to create thumbnail."]);
+    }
+
+}
+async function requestThumbnailForVideo(file, fileNo, uuid)
+{
+    addMessageToConsole(`> [${fileNo}] Preparing thumbnails for new video upload..`);
+
+    try 
+    {
+        const response = await fetch("/api/image/generateThumbnailForVideoByUuid/"+uuid, {
             method: "POST"
         });
 

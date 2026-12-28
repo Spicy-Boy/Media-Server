@@ -16,6 +16,7 @@ const {
     createVideoDatabaseEntry,
     getImageByUuid,
     generateThumbnailForImageByUuid,
+    generateThumbnailForVideoByUuid,
     uploadFileChunkManually,
 
     getImagesByUsername,
@@ -55,6 +56,7 @@ router.post("/uploadImageWithMulter", validateLogin, updateUserPermissionsAndFil
 router.get("/getImageByUuid/:uuid", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, getImageByUuid); 
 
 router.post("/generateThumbnailForImageByUuid/:uuid", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, generateThumbnailForImageByUuid);
+router.post("/generateThumbnailForVideoByUuid/:uuid", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, generateThumbnailForVideoByUuid);
 
 router.get("/getImageByMongoId"); 
 router.get("/getImagesByUsername"); 

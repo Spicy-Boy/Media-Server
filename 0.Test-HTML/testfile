@@ -1,0 +1,95 @@
+async function generateThumbnailForVideoByUuid(req, res)
+{
+    let imgId = req.params.uuid;
+
+    try
+    {
+        const video = await Video.findOne({ imgId });
+
+        if (!video)
+        {
+            return res.status(404).json({
+                success: false,
+                message: 'Video not found.'
+            });
+        }
+
+        const filePath = path.resolve(
+            process.env.MEDIA_DELIVERY_LOCATION,
+            video.username + "_media",
+            video.name
+        );
+
+        if (!fs.existsSync(filePath))
+        {
+            throw new Error('Video file does not exist: ' + filePath);
+        }
+
+        // Create thumbnail directory
+        const thumbnailDirectoryPath = path.join(
+            process.env.MEDIA_DELIVERY_LOCATION,
+            video.username + "_media",
+            "thumbnails"
+        );
+
+        await fs2.mkdir(thumbnailDirectoryPath, {
+            recursive: true
+        });
+
+        // Get video duration from database
+        const duration = Number(video.runtime);
+
+        if (!Number.isFinite(duration) || duration <= 0)
+        {
+            throw new Error('Invalid video duration.');
+        }
+
+        // Thumbnail positions
+        const percentages = [10, 50, 90];
+
+        for (const percentage of percentages)
+        {
+            const timestamp = duration * (percentage / 100);
+
+            const thumbnailFileName = `${imgId}_${percentage}.jpg`;
+
+            const thumbnailPath = path.join(
+                thumbnailDirectoryPath,
+                thumbnailFileName
+            );
+
+            // Generate thumbnail using FFmpeg
+            await execFileAsync('ffmpeg', [
+                '-hide_banner',
+                '-loglevel', 'error',
+                '-y',
+
+                '-ss', timestamp.toFixed(3),
+                '-i', filePath,
+
+                '-frames:v', '1',
+
+                '-vf',
+                'scale=150:150:force_original_aspect_ratio=increase,crop=150:150,setsar=1',
+
+                '-q:v', '3',
+
+                thumbnailPath
+            ]);
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Successfully generated video thumbnails.'
+        });
+    }
+    catch (error)
+    {
+        console.log('generateThumbnailForVideoByUuid failed:', error);
+
+        return res.status(400).json({
+            success: false,
+            message: 'Failed to generate video thumbnails for uuid ' + imgId + '. Contact admin!'
+        });
+    }
+}

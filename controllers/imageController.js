@@ -12,6 +12,7 @@ const path = require("path");
 const { v4: uuidv4 } = require('uuid');
 
 const ffprobe = require('ffprobe');
+// const ffmpeg = require('ffmpeg');
 //vv pure GPT suggestion, hopefully doesn't backfire
 const { execFile } = require('child_process');
 const { promisify } = require('util');
@@ -449,6 +450,161 @@ async function generateThumbnailForImageByUuid(req, res)
     }
 }
 
+//vv uses ffmpeg to get 3 thumbnails. Settings can be changed of course, but I chose 10%, 50%, and 90% of runtime as spots to pull from
+async function generateThumbnailForVideoByUuid(req, res)
+{
+    let imgId = req.params.uuid;
+
+    try
+    {
+        const video = await Video.findOne({ imgId });
+
+        const filePath = path.resolve(process.env.MEDIA_DELIVERY_LOCATION+"/"+video.username+"_media/"+video.name);
+
+        //create thumbnail path
+        const thumbnailDirectoryPath = process.env.MEDIA_DELIVERY_LOCATION+"/"+video.username+"_media/thumbnails"
+
+        await fs2.mkdir(thumbnailDirectoryPath, { recursive: true });
+
+        //vv get video length from DB object
+        const duration = Number(video.runtime);
+
+        // Thumbnail positions, adjustable!
+        const percentages = [10, 50, 90];
+        // Generated thumbnails go here vvv
+        const thumbnails = [];async function generateThumbnailForVideoByUuid(req, res)
+{
+    let imgId = req.params.uuid;
+
+    try
+    {
+        const video = await Video.findOne({ imgId });
+
+        const filePath = path.resolve(process.env.MEDIA_DELIVERY_LOCATION+"/"+video.username+"_media/"+video.name);
+
+        //create thumbnail path
+        const thumbnailDirectoryPath = process.env.MEDIA_DELIVERY_LOCATION+"/"+video.username+"_media/thumbnails"
+
+        await fs2.mkdir(thumbnailDirectoryPath, { recursive: true });
+
+        //vv get video length from DB object
+        const duration = Number(video.runtime);
+
+        // Thumbnail positions, adjustable!
+        const percentages = [10, 50, 90];
+        // Generated thumbnails go here vvv
+        const thumbnails = [];
+
+        for (const percentage of percentages)
+        {
+            const timestamp = duration * (percentage / 100);
+
+            const thumbnailFileName = `${imgId}_${percentage}.jpg`;
+
+            const thumbnailPath = path.join(
+                thumbnailDirectoryPath,
+                thumbnailFileName
+            );
+
+            // Generate thumbnail using FFmpeg
+            await execFileAsync('ffmpeg', [
+                '-hide_banner',
+                '-loglevel', 'error',
+                '-y',
+
+                '-ss', timestamp.toFixed(3),
+                '-i', filePath,
+
+                '-frames:v', '1',
+
+                '-vf',
+                'scale=150:150:force_original_aspect_ratio=increase,crop=150:150,setsar=1',
+
+                '-q:v', '3',
+
+                thumbnailPath
+            ]);
+
+            //vv some data u could send to client.. if u want uwu
+            // thumbnails.push({
+            //     percentage: percentage,
+            //     filename: thumbnailFileName,
+            //     path: thumbnailPath
+            // });
+        }      
+        
+        return res.status(200).json({
+            success: true,
+            message: 'Successfully generated video thumbnails.',
+        });
+
+    }
+    catch (error)
+    {
+        console.log('generateThumbnailForVideoByUuid failed:',error);
+
+        res.status(400).json({
+          success: false,
+          message: "Failed to generate a video thumbnail for uuid "+imgId+". Contact admin!"
+        });        
+    }
+}
+
+        for (const percentage of percentages)
+        {
+            const timestamp = duration * (percentage / 100);
+
+            const thumbnailFileName = `${imgId}_${percentage}.jpg`;
+
+            const thumbnailPath = path.join(
+                thumbnailDirectoryPath,
+                thumbnailFileName
+            );
+
+            // Generate thumbnail using FFmpeg
+            await execFileAsync('ffmpeg', [
+                '-hide_banner',
+                '-loglevel', 'error',
+                '-y',
+
+                '-ss', timestamp.toFixed(3),
+                '-i', filePath,
+
+                '-frames:v', '1',
+
+                '-vf',
+                'scale=150:150:force_original_aspect_ratio=increase,crop=150:150,setsar=1',
+
+                '-q:v', '3',
+
+                thumbnailPath
+            ]);
+
+            //vv some data u could send to client.. if u want uwu
+            // thumbnails.push({
+            //     percentage: percentage,
+            //     filename: thumbnailFileName,
+            //     path: thumbnailPath
+            // });
+        }      
+        
+        return res.status(200).json({
+            success: true,
+            message: 'Successfully generated video thumbnails.',
+        });
+
+    }
+    catch (error)
+    {
+        console.log('generateThumbnailForVideoByUuid failed:',error);
+
+        res.status(400).json({
+          success: false,
+          message: "Failed to generate a video thumbnail for uuid "+imgId+". Contact admin!"
+        });        
+    }
+}
+
 // vv creates an empty gallery with some basic information to start
 async function createNewGallery(req, res)
 {
@@ -806,6 +962,7 @@ module.exports = {
     uploadFileChunkManually,
     getImageByUuid,
     generateThumbnailForImageByUuid,
+    generateThumbnailForVideoByUuid,
 
     //vv are these done? I don't recall. Review them
     createNewGallery,
