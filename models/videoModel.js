@@ -45,6 +45,10 @@ const videoSchema = new mongoose.Schema(
             type: Boolean, //set to true once the thumbnail is complete
             default: false,
         },
+        whichThumbnail: {
+            type: Number, //ex: 10 means pick uuid_10.jpg, or the thumbnail taken at 10% of video
+            default: 10
+        }
     }
 )
 

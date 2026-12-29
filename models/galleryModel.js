@@ -43,7 +43,11 @@ const gallerySchema = new mongoose.Schema(
                             ref: "Image",
                             required: true
                         },
-                        imgDate: { //the file's internal modified date as Date object (used for sorting within each dated gallery section)
+                        uudi: {
+                            type: String,
+                            required: true,
+                        },
+                        lastModified: { //the file's internal modified date as Date object (used for sorting within each dated gallery section)
                             type: Date,
                             required: true
                         },
@@ -52,7 +56,8 @@ const gallerySchema = new mongoose.Schema(
                         listed: Boolean, //if false, don't show in gallery
                         alternativeTitle: String, //to be displayed instead of literal filename
                         imgDescription: String,
-                        isFavorite: Boolean, //marks hearted images
+                        isFavorite: Boolean, //marks hearted images,
+                        fileType: String,
                     }
                 ],
                 featuredImage: { //the featured image of the gallery

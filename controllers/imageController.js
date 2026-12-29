@@ -531,7 +531,11 @@ async function generateThumbnailForVideoByUuid(req, res)
             //     filename: thumbnailFileName,
             //     path: thumbnailPath
             // });
-        }      
+        }  
+        
+        video.hasThumbnail = true;
+
+        await video.save();
         
         return res.status(200).json({
             success: true,
@@ -618,12 +622,13 @@ async function createNewGallery(req, res)
             title: title,
             galleryDescription: galleryDescription,
             creator: creator,
-            usersPermittedToUpload: //I guess this is how we'll do it... lol
-            {
-                username: creator,
-                canEdit: true,
-            },
-            sectionsByModifiedDate: [],
+        });
+
+        await newGallery.save();
+
+        res.status(201).json({
+            success: true,
+            message: `Successfully created new empty gallery "${title}"!`,
         });
     }
     catch (error)
@@ -632,7 +637,7 @@ async function createNewGallery(req, res)
 
         res.status(400).json({
           success: false,
-          message: "Failed to create the new gallery... Contact admin!!!"
+          message: "Failed to create the new gallery. Contact ADMIN!"
         });
     }
 }

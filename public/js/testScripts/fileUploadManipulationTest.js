@@ -40,7 +40,7 @@ fileUploadButton.addEventListener('click', async () => {
         //FILE TESTERS vvv
         console.log('Selected file:', file);
         const fileDate = new Date(file.lastModified);
-        // console.log('Raw date:', fileDate);
+        console.log('Raw date:', fileDate);
         console.log('Formatted lastModified:',fileDate.toLocaleString());
         // END FILE TESTER ^^^
 
@@ -49,8 +49,12 @@ fileUploadButton.addEventListener('click', async () => {
         try
         {
             //vv from galleryUploadLogic.js
-            await uploadIndividualFile(file, fileNo);
+            // await uploadIndividualFile(file, fileNo);
 
+            let testDate = new Date(2026, 3, 24);
+
+            console.log(isSameDay(testDate, new Date(file.lastModified))+' - DATE TEST!',file.name);
+            
             // let imagesForGallery = [];
         }
         catch(error)
@@ -60,7 +64,17 @@ fileUploadButton.addEventListener('click', async () => {
 
         fileNo++;
     }
-
-
     
 });
+
+//test function for dates!!!
+function isSameDay(date1, date2)
+{
+    if (date1.getFullYear() === date2.getFullYear() //returns 4 digit year
+    && date1.getMonth() === date2.getMonth() //returns month as number 1-12
+    && date1.getDate() === date2.getDate()) //returns day of month 1-31
+    {
+        return true;
+    }
+    return false;
+}
