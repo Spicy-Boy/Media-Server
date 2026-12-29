@@ -14,10 +14,33 @@ galleryCreationForm.addEventListener("submit", async (event) => {
 
     const formData = new FormData(galleryCreationForm);
 
+    const galleryData = {
+        title: formData.get("galleryTitle"),
+        description: formData.get("content")
+    };
+
+    const response = await fetch("/api/image/createNewGallery", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(galleryData)
+    });
+
+    const result = await response.json();
+    
+    if (result.success)
+    {
+        addSegmentedMessageToConsole(["> SERVER: ",{text: "SUCCESS", color: "green"}, "! ", result.message])
+    }
+    else
+    {
+        addSegmentedMessageToConsole(["> SERVER: ",{text: "FAILED", color: "red"}, "! ", result.message])
+    }
+
     
 })
 
 //vv fetch galleries by username
-// const response = await fetch("/api/image/generateThumbnailForImageByUuid/"+uuid, {
-//     method: "POST"
+
 // });
