@@ -1,4 +1,23 @@
-//script with methods etc. to create new galleries and fetch galleries from the server
-//TODO: functionality to include images from the user's uploads with a gallery as it is being created
+console.log('Hey there :) LOADING createAndFetchGalleries SCRIPT');
 
-console.log('HOLA!! LOADING createAndFetchGalleries SCRIPT!');
+let galleryCreationWrapper = document.getElementById('gallery-creation-and-selection-wrapper');
+
+if (activeUsername == pageUsername)
+{
+    galleryCreationWrapper.classList.remove("hide");
+}
+
+galleryCreationForm = document.getElementById('gallery-creation-form');
+
+galleryCreationForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(galleryCreationForm);
+
+    
+})
+
+//vv fetch galleries by username
+// const response = await fetch("/api/image/generateThumbnailForImageByUuid/"+uuid, {
+//     method: "POST"
+// });

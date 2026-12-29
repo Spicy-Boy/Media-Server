@@ -45,6 +45,11 @@ async function renderUserIndexPage(req, res)
             targetUser = await User.findOne({ username });
         }
 
+        if (!targetUser)
+        {
+            return res.status(404).render("404");
+        }
+
         if (targetUser)
         {
             targetUser.password = ""; //for safety, idk if this matters
@@ -125,6 +130,11 @@ async function renderIndividualFilePage (req, res)
                 targetUser = await User.findOne({ username });
             }
 
+            if (!targetUser)
+            {
+                return res.status(404).render("404");
+            }
+
             const file = targetUser.files.find( file => file.fileId === req.params.fileId);
     
             if (targetUser && file)
@@ -197,6 +207,11 @@ async function renderBasicImageHub(req, res)
             targetUser = req.session.activeUser;
         }
 
+        if (!targetUser)
+        {
+            return res.status(404).render("404");
+        }
+
 
         if (targetUser)
         {
@@ -228,6 +243,10 @@ async function renderImageHubAndGalleryPortal(req, res)
             targetUser = req.session.activeUser;
         }
 
+        if (!targetUser)
+        {
+            return res.status(404).render("404");
+        }
 
         if (targetUser)
         {
@@ -238,7 +257,7 @@ async function renderImageHubAndGalleryPortal(req, res)
     } catch (error)
     {
         console.error(error);
-        res.json("SORRY! Something went wrong loading the renderImageHubAndGalleryPortal.");
+        res.json("SORRY! Something went wrong loading the image hub.");
     }
 }
 
@@ -259,17 +278,48 @@ async function renderBasicGallery(req, res)
 
         if (targetGallery)
         {
-            return res.render("OLD-OG-galleryBasic", {targetGallery, activeUser});
+            return res.render("images-and-galleries-pages/galleryBasic", {activeUser});
         }
         else
         {
-            return res.status(404).send("No such gallery!")
+            return res.status(404).render("404");
         }
         
     } catch (error)
     {
         console.error(error);
-        res.json("SORRY! Something went wrong loading the renderBasicGallery.");
+        res.json("SORRY! Something went wrong loading the gallery page.");
+    }   
+}
+
+async function renderBasicGalleryEditingPage(req, res)
+{
+    try 
+    {
+        const {galleryId} = req.params;
+
+        let targetGallery;
+
+        if (galleryId)
+        {
+            targetGallery = await Gallery.findOne({ galleryId });
+        }
+
+        let activeUser = req.session.activeUser;
+
+        if (targetGallery)
+        {
+            return res.render("images-and-galleries-pages/galleryEditingPage", {activeUser});
+        }
+        else
+        {
+            return res.status(404).render("404");
+        }
+        
+    } catch (error)
+    {
+        console.error(error);
+        res.json("SORRY! Something went wrong loading the gallery editing page.");
     }   
 }
 
@@ -285,5 +335,6 @@ module.exports = {
     renderUserManagementPanel,
     renderBasicImageHub,
     renderBasicGallery,
+    renderBasicGalleryEditingPage,
     renderImageHubAndGalleryPortal,
 }

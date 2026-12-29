@@ -3,7 +3,6 @@
 <html>
 <head>
 
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Image Hub</title>
@@ -11,7 +10,9 @@
     <link rel="stylesheet" href="/css/style.css">
     <!-- <link rel="stylesheet" type="text/css" href="/css/galleryStyle.css"> -->
 
+    
     <%
+    //this is EJS, it is only seen server side
     let isThisActiveUserPage = false;
     if (activeUser.username == targetUser.username)
     {
@@ -20,6 +21,7 @@
     %>
     <script>
         let pageUsername = "<%=targetUser.username%>";
+        let activeUsername = "<%=activeUser.username%>";
     </script>
 
 </head>
@@ -80,13 +82,13 @@
 
         </div>
 
-        <div id="console-command-line">
+        <div id="console-command-line" style="margin-right: 8px;">
             <input id="command-line" class="command-line-full-width">
         </div>
     </div>
 
 </div>
-<div id ="gallery-creation-and-selection-wrapper" class="flex-row flex-centered" style="margin-left: auto; margin-right: auto; max-width: 95%;" >
+<div id ="gallery-creation-and-selection-wrapper" class="flex-row flex-centered hide" style="margin-left: auto; margin-right: auto; max-width: 95%;" >
     <form id="gallery-creation-form" class="width-50 margins-auto flex-column" style="justify-content: flex-start; align-items: flex-start; height: 99%; padding: 15px;">
         <h2>CREATE A NEW GALLERY:</h2>
         
@@ -100,11 +102,11 @@
         <div>
             <br>
         </div>
-        <div class="form-group-row">
+        <!-- <div class="form-group-row">
             <input class="console-checkbox" type="checkbox" id="use-selected-images-checkbox" name="use-selected-images-checkbox" checked>&nbsp;&nbsp;
             <label for="use-selected-images-checkbox">Include selected images in new gallery?</label>
         </div>
-        <div style="font-size: 10px;">NOTE: NO FUNCTIONALITY YET!</div>
+        <div style="font-size: 10px;">NOTE: NO FUNCTIONALITY YET!</div> -->
         <div>
             <br>
         </div>
@@ -139,7 +141,60 @@
 </body>
 
 <script src="/js/consoleScripts/updateConsoleWindow.js"></script>
-<script src="/js/galleryScripts/uploadImagesSmeargleFrontEnd.js"></script>
+
+<script src="../js/galleryScripts/galleryUploadLogic.js"></script>
 <script src="/js/galleryScripts/createAndFetchGalleries.js"></script>
+<!-- <script src="/js/galleryScripts/uploadImagesSmeargleFrontEnd.js"></script> -->
+
+<!-- 
+// below vvv script to operate the upload button and initiate uploads
+// taken largely from fileUploadManipulationTest.js 
+// on individual gallery pages, this will also add newly uploaded images directly to the gallery
+-->
+<script>
+
+    let fileInput = document.getElementById('images-input'); //the "browse" button, select files from local drive
+
+    let fileUploadButton = document.getElementById('upload-button'); //the "upload" button
+
+    //on page load vv
+    let fileNo = 1;
+
+    fileUploadButton.addEventListener('click', async () => {
+        let files = fileInput.files;
+
+        if (files.length > 1)
+        {
+            addMessageToConsole("> Uploading "+files.length+" files to the server!");
+        }
+        else
+        {
+            addMessageToConsole("> Uploading "+files.length+" file to the server!");
+        }
+
+
+        for (const file of files)
+        {
+            console.log('Selected file:', file);
+            console.log('['+fileNo+'] Preparing to upload:',file.name);
+
+            try
+            {
+                //vv galleryUploadLogic.js
+                await uploadIndividualFile(file, fileNo);
+            }
+            catch(error)
+            {
+                addMessageToConsole("> Something went wrong with that upload...");
+                console.log('ERROR?', error);
+            }
+
+            fileNo++;
+        }
+    });
+
+</script>
+
+<script src="/js/consoleScripts/parseConsoleCommands.js"></script>
 
 </html>

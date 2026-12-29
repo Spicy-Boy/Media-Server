@@ -1552,6 +1552,10 @@ footer a:visited {
     padding-left: 5px;
 }
 
+.hide {
+    display: none;
+}
+
 
 
 

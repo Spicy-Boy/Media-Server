@@ -1,3 +1,4 @@
+//DEPRECATED vvv I am moving this code to the landing page itself
 console.log('HELLO! LOADING uploadImagesSmeargleFrontEnd SCRIPT!');
 
 const uploadButton = document.getElementById('upload-button');

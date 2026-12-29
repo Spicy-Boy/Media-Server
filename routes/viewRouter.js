@@ -20,6 +20,7 @@ const {
     renderUserManagementPanel,
     renderBasicImageHub,
     renderBasicGallery,
+    renderBasicGalleryEditingPage,
     renderImageHubAndGalleryPortal
 } = require("../controllers/viewController");
 
@@ -50,6 +51,7 @@ router.get("/i/:username", validateLoginWithRedirect, updateUserPermissionsAndFi
 router.get("/i", validateLoginWithRedirect, updateUserPermissionsAndFiles, validateIsUploader, renderImageHubAndGalleryPortal);
 
 router.get("/g/:galleryId", validateLoginWithRedirect, updateUserPermissionsAndFiles, validateIsUploader, renderBasicGallery);
+router.get("/g/:galleryId/edit", validateLoginWithRedirect, updateUserPermissionsAndFiles, validateIsUploader, renderBasicGalleryEditingPage);
 
 router.get("/ai", validateLoginWithRedirect, updateUserPermissionsAndFiles, validateIsUploader, (req, res) => {
     res.sendFile(path.join(__dirname, "../public/html/aiQueryPage.html"));

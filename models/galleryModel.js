@@ -52,7 +52,7 @@ const gallerySchema = new mongoose.Schema(
                             required: true
                         },
                         imgUploader: String,
-                        thumbnailLocation: String, //I guess we can store this here so thumbnails can be displayed without needing to query the img database
+                        // thumbnailLocation: String, //I guess we can store this here so thumbnails can be displayed without needing to query the img database
                         listed: Boolean, //if false, don't show in gallery
                         alternativeTitle: String, //to be displayed instead of literal filename
                         imgDescription: String,
@@ -66,7 +66,7 @@ const gallerySchema = new mongoose.Schema(
                 }
             }
         ],
-        // daysByUploadedDate: [ //TO BE DECIDED... ;_;
+        // sectionsByDateUploaded: [ //TO BE DECIDED... ;_;
         //     {
 
         //     }

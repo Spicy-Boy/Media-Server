@@ -39,9 +39,15 @@ fileUploadButton.addEventListener('click', async () => {
     {
         //FILE TESTERS vvv
         console.log('Selected file:', file);
-        const fileDate = new Date(file.lastModified);
-        console.log('Raw date:', fileDate);
-        console.log('Formatted lastModified:',fileDate.toLocaleString());
+        // const fileDate = new Date(file.lastModified);
+        // console.log('Raw date:', fileDate);
+        // console.log('Formatted lastModified:',fileDate.toLocaleString());
+        // let testDate = new Date(2026, 3, 24);
+
+        // console.log(isSameDay(testDate, new Date(file.lastModified))+' - DATE TEST!',file.name);
+
+        // console.log(truncateDate(fileDate)+' - truncated version of - ');
+        // console.log(fileDate);
         // END FILE TESTER ^^^
 
         console.log('['+fileNo+'] Preparing to upload:',file.name);
@@ -49,11 +55,9 @@ fileUploadButton.addEventListener('click', async () => {
         try
         {
             //vv from galleryUploadLogic.js
-            // await uploadIndividualFile(file, fileNo);
+            await uploadIndividualFile(file, fileNo);
 
-            let testDate = new Date(2026, 3, 24);
 
-            console.log(isSameDay(testDate, new Date(file.lastModified))+' - DATE TEST!',file.name);
             
             // let imagesForGallery = [];
         }
@@ -77,4 +81,9 @@ function isSameDay(date1, date2)
         return true;
     }
     return false;
+}
+
+function truncateDate(date)
+{
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
