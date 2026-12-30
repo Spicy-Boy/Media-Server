@@ -69,6 +69,11 @@ async function createDefaultGallery()
     }
 }
 
+//vvv create the HTML associated with a gallery -- give it form
+const galleryCreationButton = document.getElementById('createDefaultGalleryHTML');
+
+galleryCreationButton.addEventListener
+
 //vv fetch galleries by username
 
 // });

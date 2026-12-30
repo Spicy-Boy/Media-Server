@@ -123,6 +123,9 @@
     </div>
 </div>
 
+<h1 class="margins-auto tac" style="width: 30%;"><button id="createDefaultGalleryHTML">GENERATE GALLERY OF IMAGES</button></h1>
+<hr>
+
 <!-- vvv presents user's images organized either by date uploaded or internal modified date -->
 <!-- either way, each image date container is a template that gets added to the display. The images themselves are not loaded unless the user presses the [+] plus button to load the thumbnails -->
  <!-- UPLOAD: images are uploaded in order and added to list view with temporary thumbnail. Then, after uploading, can choose to automatically generate thumbnails or skip -->
@@ -200,5 +203,12 @@
 </script>
 
 <script src="/js/consoleScripts/parseConsoleCommands.js"></script>
+
+<script>
+    window.addEventListener("beforeunload", function (event) {
+        event.preventDefault();
+        event.returnValue = "";
+    });
+</script>
 
 </html>

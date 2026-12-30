@@ -674,7 +674,7 @@ async function createDefaultGallery(req, res)
         }
         else
         {
-            message = "Gallery already exists!";
+            message = username+"'s default gallery already exists!";
         }
 
         res.status(201).json({

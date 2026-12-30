@@ -123,7 +123,7 @@ async function uploadImageFile(file, fileNo)
             else
             {
                 // addMessageToConsole(`> SERVER: Failed to upload chunk #${chunkId+1}/${chunkCount}..`);
-                addSegmentedMessageToConsole(["> Server: ", {text: "FAILURE", color: "red"}, "! "+result.message]);
+                addSegmentedMessageToConsole(["> SERVER: ", {text: "FAILURE", color: "red"}, "! "+result.message]);
                 break;
             }
         }
@@ -189,7 +189,7 @@ async function requestDatabaseEntryForImage(file, fileNo)
     else
     {
         console.log('Failed to create database entry for '+file.name);
-        addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
+        addMessageToConsole(`> SERVER: [${fileNo}] ${result.message}`);
     }
     return null; //sets newImgUuid to null to bypass thumbnail generation
 }
@@ -214,14 +214,14 @@ async function requestDatabaseEntryForVideo(file, fileNo)
         {
             console.log('Successfully created database entry for '+file.name);
             console.log('File uuid: ',result.image.imgId);
-            addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
+            addMessageToConsole(`> SERVER: [${fileNo}] ${result.message}`);
 
             return result.image.imgId;
         }
         else
         {
             console.log('Failed to create database entry for '+file.name);
-            addMessageToConsole(`> Server: [${fileNo}] ${result.message}`);
+            addMessageToConsole(`> SERVER: [${fileNo}] ${result.message}`);
         }
 
         return null;
