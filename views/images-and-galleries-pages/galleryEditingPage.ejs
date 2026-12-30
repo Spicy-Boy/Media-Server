@@ -1,1 +1,140 @@
-hi
+<!DOCTYPE html>
+<html>
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Hub</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+    <!-- <link rel="stylesheet" type="text/css" href="/css/galleryStyle.css"> -->
+
+    <script>
+        let activeUsername = "<%=activeUser.username%>";
+    </script>
+
+</head>
+
+<body style="background-color: #000000;" class="white">
+
+    <%- include("../partials/userIndexHeader") %>
+
+<h1 class="margins-auto tac" style="width: 30%;">- EDITING GALLERY -</h1>
+<hr>
+<h1 id="gallery-title" class="margins-auto tac">GALLERY</h1>
+
+<div id="upload-and-console-wrapper" style="margin-left: auto; margin-right: auto; max-width: 95%;">
+
+    <div id="image-uploading-container" class="flex-row flex-centered">
+
+        <form class="suicune-form flex-column flex-centered smeargle-box" enctype="multipart/form-data" method="post">
+            <h3 style="padding: 0; margin: 0;">UPLOAD IMAGES</h3>
+            <img src="/images/smeargle.png">
+            <div id="upload-files" style="margin-bottom: 15px;">
+                <label for="images-input">Choose images to upload: </label>
+                <br>
+                <input id="images-input" name="uploaded_file" type="file" multiple class="auto-margins" style="  max-width: 66%;">
+            </div>
+
+            <input type="button" value="BEGIN UPLOAD" id="upload-button">
+        </form>
+
+    </div>
+
+    <div id="console-container" class="
+    padding-left-5px">
+        
+        <div id="console-header">
+            <div id="console-header-title">
+            Console
+            </div>
+
+        
+            <div id="console-header-options">
+                
+                <label style="text-decoration: underline;" for="auto-snap-console-checkbox">Auto-Snap</label>
+                <input class="console-checkbox" type="checkbox" id="auto-snap-console-checkbox" name="auto-snap-console-checkbox" checked>
+
+                <label style="text-decoration: underline;" for="auto-snap-console-checkbox">Generate Thumbnails</label>
+                <input class="console-checkbox" type="checkbox" id="auto-generate-thumbnails-checkbox" name="auto-generate-thumbnails-checkbox" checked>
+
+            </div>
+
+        </div>
+        
+        <!-- the console window uses class="console-entry" divs to present messages -->
+        <div id="console-window">
+
+            <!-- TESTERS vvv -->
+            <!-- <div class="console-entry">
+                > Hey you
+            </div>
+            <div class="console-entry">
+                > yeah?
+            </div> -->
+
+        </div>
+
+        <div id="console-command-line" style="margin-right: 8px;">
+            <input id="command-line" class="command-line-full-width">
+        </div>
+    </div>
+
+</div>
+
+<script src="/js/consoleScripts/updateConsoleWindow.js"></script>
+
+<script src="../js/galleryScripts/galleryUploadLogic.js"></script>
+
+<script src=""></script>
+
+<!-- 
+// vv script to sequence uploading files, adding to database, and adding to gallery
+-->
+
+<script>
+
+    let fileInput = document.getElementById('images-input'); //the "browse" button, select files from local drive
+
+    let fileUploadButton = document.getElementById('upload-button'); //the "upload" button
+
+    //on page load vv
+    let fileNo = 1;
+
+    fileUploadButton.addEventListener('click', async () => {
+        let files = fileInput.files;
+
+        if (files.length > 1)
+        {
+            addMessageToConsole("> Uploading "+files.length+" files to the server!");
+        }
+        else
+        {
+            addMessageToConsole("> Uploading "+files.length+" file to the server!");
+        }
+
+
+        for (const file of files)
+        {
+            console.log('Selected file:', file);
+            console.log('['+fileNo+'] Preparing to upload:',file.name);
+
+            try
+            {
+                //vv galleryUploadLogic.js
+                await uploadIndividualFile(file, fileNo);
+            }
+            catch(error)
+            {
+                addMessageToConsole("> Something went wrong with that upload...");
+                console.log('ERROR?', error);
+            }
+
+            fileNo++;
+        }
+    });
+
+
+</script>
+
+<script src="/js/consoleScripts/parseConsoleCommands.js"></script>

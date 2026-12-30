@@ -111,13 +111,13 @@
             <br>
         </div>
         <input id="gallery-submission" type="submit" value="SUBMIT">
-
+        <h3>*WIP!*</h3>
     </form>
 
     <div id="display-user-galleries" class="tac width-50 margins-auto flex-column" style="align-items: flex-start; height: 100%; padding: 15px;">
         <h2>GALLERIES:</h2>
         <div id="gallery-list" >
-            
+            <h3>*WIP!*</h3>
         </div>
 
     </div>
@@ -143,8 +143,9 @@
 <script src="/js/consoleScripts/updateConsoleWindow.js"></script>
 
 <script src="../js/galleryScripts/galleryUploadLogic.js"></script>
-<script src="/js/galleryScripts/createAndFetchGalleries.js"></script>
 <!-- <script src="/js/galleryScripts/uploadImagesSmeargleFrontEnd.js"></script> -->
+
+<script src="/js/galleryScripts/createAndFetchGalleries.js"></script>
 
 <!-- 
 // below vvv script to operate the upload button and initiate uploads
@@ -182,6 +183,9 @@
             {
                 //vv galleryUploadLogic.js
                 await uploadIndividualFile(file, fileNo);
+
+                //vv createAndFetchGalleries.js
+                
             }
             catch(error)
             {

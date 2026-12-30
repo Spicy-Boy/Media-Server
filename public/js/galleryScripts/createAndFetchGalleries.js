@@ -4,8 +4,12 @@ let galleryCreationWrapper = document.getElementById('gallery-creation-and-selec
 
 if (activeUsername == pageUsername)
 {
-    galleryCreationWrapper.classList.remove("hide");
+    //disabled for now!
+    // galleryCreationWrapper.classList.remove("hide");
 }
+
+//vv query database for a default "username's Uploads" gallery, create it if it doesn't exist. Sends the gallery to the client
+createDefaultGallery();
 
 galleryCreationForm = document.getElementById('gallery-creation-form');
 
@@ -38,9 +42,35 @@ galleryCreationForm.addEventListener("submit", async (event) => {
         addSegmentedMessageToConsole(["> SERVER: ",{text: "FAILED", color: "red"}, "! ", result.message])
     }
 
-    
 })
+
+//vv function to check if user has default "username's images" gallery, creates one if not
+let defaultGallery = {};
+
+async function createDefaultGallery()
+{
+    addMessageToConsole("> Fetching your upload data from the server..")
+    const response = await fetch("/api/image/createDefaultGallery", {
+        method: "POST",
+    });
+
+    const result = await response.json();
+    
+    if (result.success)
+    {
+        console.log("SERVER: "+result.message);
+        defaultGallery = result.gallery;
+        console.log(defaultGallery);
+        addMessageToConsole("> Successfully retrieved your uploads!")
+    }
+    else
+    {
+        console.log("SERVER: "+result.message);
+    }
+}
 
 //vv fetch galleries by username
 
 // });
+
+

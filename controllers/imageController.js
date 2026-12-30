@@ -622,6 +622,7 @@ async function createNewGallery(req, res)
             title: title,
             galleryDescription: galleryDescription,
             creator: creator,
+            sectionsByModifiedDate: [],
         });
 
         await newGallery.save();
@@ -638,6 +639,59 @@ async function createNewGallery(req, res)
         res.status(400).json({
           success: false,
           message: "Failed to create the new gallery. Contact ADMIN!"
+        });
+    }
+}
+
+async function createDefaultGallery(req, res)
+{
+    let username = req.session.activeUser.username
+
+    try
+    {
+        let gallery = await Gallery.findOne({ 
+            creator: username,
+            title: `${username}'s Uploads`,
+        });
+
+        let message = "";
+
+        if (!gallery)
+        {
+            message = "Default gallery didn't exist, created it!"
+
+            //if gallery doesn't exist vvv create it!
+            const newGallery = new Gallery({
+                title: `${username}'s Uploads`,
+                galleryDescription: "This is every piece of media that "+username+" has uploaded through the Smeargle Image Service.",
+                creator: username,
+                sectionsByModifiedDate: [],
+            });
+
+            await newGallery.save();
+
+            gallery = newGallery;
+        }
+        else
+        {
+            message = "Gallery already exists!";
+        }
+
+        res.status(201).json({
+            success: true,
+            message: message,
+            gallery: gallery,
+        });
+
+    }
+    catch (error)
+    {
+        console.log('getGalleriesByUsername failed:',error);
+
+        res.status(400).json({
+          success: false,
+          message: "Failed to retrieve default gallery for "+username+". Contact admin?",
+          gallery: {title: "UNAVAILABLE"},
         });
     }
 }
@@ -971,6 +1025,8 @@ module.exports = {
 
     //vv are these done? I don't recall. Review them
     createNewGallery,
+    createDefaultGallery,
+
     getGalleriesByUsername,
     getGalleryByUuid,
 
