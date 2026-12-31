@@ -800,6 +800,8 @@ async function sendImageByUuid(req, res)
             imgId: uuid,
         });
 
+        console.log('IMAGE:',image);
+
         if (!image)
         {
             const defaultPath = "/images/no_thumbnail.png"

@@ -135,16 +135,16 @@ galleryCreationButton.addEventListener("click",() => {
 
             section.images.forEach(image => {
                 const imageThumbnail = thumbnailTemplate.content.cloneNode(true);
+
+                const imageDiv = imageThumbnail.querySelector(".gallery-image");
+                const descriptionDiv = imageThumbnail.querySelector(".gallery-image-description");
+
+                const imageUrl = "/api/image/sendImageByUuid/"+image.uuid;
+                imageDiv.style.backgroundImage = `url("${imageUrl}")`;
+
+                descriptionDiv.innerText = image.fileType;
                 
-
-                imageThumbnail.querySelector(".gallery-image-description").innerText = image.fileType;
-
-                let imageUrl = "/api/image/sendImageByUuid/"+image.uuid;
-                // imageThumbnail.style.backgroundImage = `url(${imageUrl})`;
-                imageThumbnail.style.backgroundImage = `url("/images/no_thumbnail.png")`;
-
-
-                sectionImages.appendChild(imageThumbnail);
+                galleryContainer.appendChild(imageThumbnail);
             });
 
         });
