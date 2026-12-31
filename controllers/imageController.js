@@ -684,7 +684,7 @@ async function addImageToGallery(req, res)
                 sectionDate: newSectionDate,
                 sectionTitle: "",
                 sectionDescription: "",
-                sectionFeaturedImage: image._id,
+                sectionFeaturedImage: imgId,
                 images: [
                     {
                         _id: image._id,
@@ -712,7 +712,7 @@ async function addImageToGallery(req, res)
 
                 if (isSameDay(section.sectionDate, imageSectionDate))
                 {
-                    sectionDate.images.push({
+                    section.images.push({
                         _id: image._id,
                         uuid: imgId,
                         lastModified: image.lastModified,
@@ -735,7 +735,7 @@ async function addImageToGallery(req, res)
                     sectionDate: newSectionDate,
                     sectionTitle: "",
                     sectionDescription: "",
-                    sectionFeaturedImage: image._id,
+                    sectionFeaturedImage: imgId,
                     images: [
                         {
                             _id: image._id,

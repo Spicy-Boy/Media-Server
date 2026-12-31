@@ -33,8 +33,8 @@ const gallerySchema = new mongoose.Schema(
                 sectionTitle: String, //a label for this gallery section
                 sectionDescription: String, //extended description for this section
                 sectionFeaturedImage: { //the featured image for this section
-                    type: Schema.Types.ObjectId,
-                    ref: "Image",
+                        type: String,
+                        required: true,
                 },
                 images: [ //sorted by image's date
                     {

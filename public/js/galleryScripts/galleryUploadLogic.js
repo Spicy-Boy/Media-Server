@@ -296,10 +296,12 @@ async function addImageToDefaultGallery(file, fileNo, imgUuid)
             if (result.success)
             {
                 console.log('SUCCESS result',result);
+                addMessageToConsole("> SERVER: "+result.message);
             }
             else
             {
                 console.log('FAIL result',result);
+                addMessageToConsole("> SERVER: "+result.message);
             }
         }
         catch(error)
