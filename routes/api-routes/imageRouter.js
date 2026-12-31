@@ -20,6 +20,7 @@ const {
     uploadFileChunkManually,
     createNewGallery,
     createDefaultGallery,
+    addImageToGallery,
 
     getImagesByUsername,
     sendImageByMongoId,
@@ -38,6 +39,7 @@ router.post("/createVideoDatabaseEntry", validateLogin, updateUserPermissionsAnd
 
 router.post("/createNewGallery", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, createNewGallery);
 router.post("/createDefaultGallery", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, createDefaultGallery);
+router.post("/addImageToGallery/:uuid", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, addImageToGallery);
 
 
 //vv deprecated in favor of manual chunked upload, but could still be helpful!

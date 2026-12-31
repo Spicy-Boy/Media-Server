@@ -18,42 +18,79 @@ async function uploadIndividualFile(file, fileNo)
         controller: null
     }
 
+    file.isVideo = false;
+
     //TESTER vvv
     // console.log(file.type);
     if (isFileImage(file))
     {
+        file.isImage = true;
+
         // addMessageToConsole("> ["+file.fileNo+"] uploading as image.");
-        let uploadSuccess = await uploadImageFile(file, fileNo);
-        // let databaseSuccess = false;
-        let newImgUuid;
-
-
-        if (uploadSuccess)
+        try 
         {
-            newImgUuid = await requestDatabaseEntryForImage(file, fileNo);
+            let uploadSuccess = await uploadImageFile(file, fileNo);
+            // let databaseSuccess = false;
+            let newImgUuid;
+
+
+            if (uploadSuccess)
+            {
+                newImgUuid = await requestDatabaseEntryForImage(file, fileNo);
+            }
+
+            if (newImgUuid)
+            {
+                await addImageToDefaultGallery(file, fileNo, newImgUuid);
+            }
+
+            //tester vv
+            console.log('About to check',newImgUuid);
+            //vv autoGenerateThumbnails is a console variable that can be toggled.
+            if (newImgUuid && autoGenerateThumbnails)
+            {
+                //tester vv
+                console.log('Preparing to request thumbnail!');
+                await requestThumbnailForImage(file, fileNo, newImgUuid);
+            }
         }
-
-        //vv autoGenerateThumbnails is a console variable that can be toggled.
-        if (newImgUuid && autoGenerateThumbnails)
+        catch(error)
         {
-            await requestThumbnailForImage(file, fileNo, newImgUuid);
+            console.log('ERROR OCCURED DURING UPLOAD -> GALLERY PIPELINE! Image side', error);
+            return;
         }
 
     }
     else if(isFileMP4(file))
     {
+        file.isVideo = true;
+
         //vv generic method, uploads any file regardless of image or video... poor method name lol!
-        let uploadSuccess = await uploadImageFile(file, fileNo);
-        let newVidUuid;
-
-        if (uploadSuccess)
+        try 
         {
-            newVidUuid = await requestDatabaseEntryForVideo(file, fileNo);
+            let uploadSuccess = await uploadImageFile(file, fileNo);
+            let newVidUuid;
+
+            if (uploadSuccess)
+            {
+                newVidUuid = await requestDatabaseEntryForVideo(file, fileNo);
+            }
+
+            if (newVidUuid)
+            {
+                await addImageToDefaultGallery(file, fileNo, newVidUuid);
+            }
+
+            if (newVidUuid && autoGenerateThumbnails)
+            {
+                console.log('Preparing to request thumbnail!');
+                await requestThumbnailForVideo(file, fileNo, newVidUuid);
+            }
         }
-
-        if (newVidUuid && autoGenerateThumbnails)
+        catch(error)
         {
-            await requestThumbnailForVideo(file, fileNo, newVidUuid);
+            console.log('ERROR OCCURED DURING UPLOAD -> GALLERY PIPELINE! Video side', error);
+            return;
         }
 
     }
@@ -194,7 +231,7 @@ async function requestDatabaseEntryForImage(file, fileNo)
     return null; //sets newImgUuid to null to bypass thumbnail generation
 }
 
-async function requestDatabaseEntryForVideo(file, fileNo)
+async function requestDatabaseEntryForVideo(file, fileNo) 
 {
     addMessageToConsole(`> [${fileNo}] Preparing database entry for new video upload.`)
 
@@ -231,6 +268,49 @@ async function requestDatabaseEntryForVideo(file, fileNo)
         console.log('!! - Error during database entry creation:',error);
         addSegmentedMessageToConsole(["> ",{text: "ERROR", color: "red"}, ": Server connection issue, failed to create database entry."])
     }
+}
+
+async function addImageToDefaultGallery(file, fileNo, imgUuid)
+{
+    addMessageToConsole(`> [${fileNo}] Registering new image with your default gallery..`)
+    //vv check if the gallery variable fetched in createAndFetchGalleries.js is populated
+    if (defaultGallery)
+    {
+        console.log('Preparing to request to add '+file.name+" to the uploads gallery..");
+
+        //vv uuid parameter refers to the image uuid
+        try
+        {
+            const response = await fetch("/api/image/addImageToGallery/"+imgUuid, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    galleryUuid: defaultGallery.galleryId,
+                    isVideo: file.isVideo
+                })
+            });
+
+            const result = await response.json();
+            if (result.success)
+            {
+                console.log('SUCCESS result',result);
+            }
+            else
+            {
+                console.log('FAIL result',result);
+            }
+        }
+        catch(error)
+        {
+            return console.log('ERROR IN DEFAULT GALLERY UPLOAD: ',error);
+        }
+
+
+    }
+
+
 
 }
 
@@ -258,7 +338,7 @@ async function requestThumbnailForImage(file, fileNo, uuid)
     catch(error)
     {
         console.log('!! - Error during thumbnail creation:',error);
-        addSegmentedMessageToConsole(["> ",{text: "ERROR", color: "red"}, ": Server connection issue, failed to create thumbnail."]);
+        return addSegmentedMessageToConsole(["> ",{text: "ERROR", color: "red"}, ": Server connection issue, failed to create thumbnail."]);
     }
 
 }

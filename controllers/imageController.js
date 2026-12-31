@@ -153,7 +153,7 @@ async function writeFileWithRetry(filePath, chunk, retries, retryDelay)
                 {
                     console.error("File upload felt busy; retrying in "+retryDelay+" ms..",error);
                     retries--;
-                    setTimeout(()=>{tryWrite(retries - 1)}, retryDelay);
+                    setTimeout(()=>{tryWrite(retries)}, retryDelay);
                 }
                 else
                 {
@@ -434,7 +434,7 @@ async function generateThumbnailForImageByUuid(req, res)
 
         let messageToUser = "Successfully generated a thumbnail for "+image.name+"!";
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: messageToUser,
         });
@@ -443,7 +443,7 @@ async function generateThumbnailForImageByUuid(req, res)
     {
         console.log('generateThumbnailForImageByUuid failed:',error);
 
-        res.status(400).json({
+        return res.status(400).json({
           success: false,
           message: "Failed to generate a thumbnail for uuid "+imgId+". Contact admin!"
         });
@@ -452,27 +452,6 @@ async function generateThumbnailForImageByUuid(req, res)
 
 //vv uses ffmpeg to get 3 thumbnails. Settings can be changed of course, but I chose 10%, 50%, and 90% of runtime as spots to pull from
 async function generateThumbnailForVideoByUuid(req, res)
-{
-    let imgId = req.params.uuid;
-
-    try
-    {
-        const video = await Video.findOne({ imgId });
-
-        const filePath = path.resolve(process.env.MEDIA_DELIVERY_LOCATION+"/"+video.username+"_media/"+video.name);
-
-        //create thumbnail path
-        const thumbnailDirectoryPath = process.env.MEDIA_DELIVERY_LOCATION+"/"+video.username+"_media/thumbnails"
-
-        await fs2.mkdir(thumbnailDirectoryPath, { recursive: true });
-
-        //vv get video length from DB object
-        const duration = Number(video.runtime);
-
-        // Thumbnail positions, adjustable!
-        const percentages = [10, 50, 90];
-        // Generated thumbnails go here vvv
-        const thumbnails = [];async function generateThumbnailForVideoByUuid(req, res)
 {
     let imgId = req.params.uuid;
 
@@ -534,7 +513,6 @@ async function generateThumbnailForVideoByUuid(req, res)
         }  
         
         video.hasThumbnail = true;
-
         await video.save();
         
         return res.status(200).json({
@@ -547,62 +525,7 @@ async function generateThumbnailForVideoByUuid(req, res)
     {
         console.log('generateThumbnailForVideoByUuid failed:',error);
 
-        res.status(400).json({
-          success: false,
-          message: "Failed to generate a video thumbnail for uuid "+imgId+". Contact admin!"
-        });        
-    }
-}
-
-        for (const percentage of percentages)
-        {
-            const timestamp = duration * (percentage / 100);
-
-            const thumbnailFileName = `${imgId}_${percentage}.jpg`;
-
-            const thumbnailPath = path.join(
-                thumbnailDirectoryPath,
-                thumbnailFileName
-            );
-
-            // Generate thumbnail using FFmpeg
-            await execFileAsync('ffmpeg', [
-                '-hide_banner',
-                '-loglevel', 'error',
-                '-y',
-
-                '-ss', timestamp.toFixed(3),
-                '-i', filePath,
-
-                '-frames:v', '1',
-
-                '-vf',
-                'scale=150:150:force_original_aspect_ratio=increase,crop=150:150,setsar=1',
-
-                '-q:v', '3',
-
-                thumbnailPath
-            ]);
-
-            //vv some data u could send to client.. if u want uwu
-            // thumbnails.push({
-            //     percentage: percentage,
-            //     filename: thumbnailFileName,
-            //     path: thumbnailPath
-            // });
-        }      
-        
-        return res.status(200).json({
-            success: true,
-            message: 'Successfully generated video thumbnails.',
-        });
-
-    }
-    catch (error)
-    {
-        console.log('generateThumbnailForVideoByUuid failed:',error);
-
-        res.status(400).json({
+        return res.status(400).json({
           success: false,
           message: "Failed to generate a video thumbnail for uuid "+imgId+". Contact admin!"
         });        
@@ -627,7 +550,7 @@ async function createNewGallery(req, res)
 
         await newGallery.save();
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: `Successfully created new empty gallery "${title}"!`,
         });
@@ -636,7 +559,7 @@ async function createNewGallery(req, res)
     {
         console.log('createNewGallery failed:',error);
 
-        res.status(400).json({
+        return res.status(400).json({
           success: false,
           message: "Failed to create the new gallery. Contact ADMIN!"
         });
@@ -677,7 +600,7 @@ async function createDefaultGallery(req, res)
             message = username+"'s default gallery already exists!";
         }
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: message,
             gallery: gallery,
@@ -688,12 +611,184 @@ async function createDefaultGallery(req, res)
     {
         console.log('getGalleriesByUsername failed:',error);
 
-        res.status(400).json({
+        return res.status(400).json({
           success: false,
           message: "Failed to retrieve default gallery for "+username+". Contact admin?",
           gallery: {title: "UNAVAILABLE"},
         });
     }
+}
+
+async function addImageToGallery(req, res)
+{
+    const galleryId = req.body.galleryUuid;
+    const imgId = req.params.uuid;
+    const isVideo = req.body.isVideo;
+
+    //TESTER vvv
+    console.log('galleryId',galleryId);
+    console.log('imgId',imgId);
+    console.log(isVideo);
+
+    try
+    {
+        let gallery = await Gallery.findOne({ 
+            galleryId: galleryId,
+        });
+
+        if (!gallery)
+        {
+            return res.status(400).json({
+                success: false,
+                message: "Could not find gallery. Wrong id?",
+            });
+        }
+
+        let image; 
+        if (req.body.isVideo)
+        {
+            image = await Video.findOne({ 
+                imgId: imgId,
+            });
+
+            if (!image)
+            {
+                return res.status(400).json({
+                    success: false,
+                    message: "Could not find video. Wrong id?",
+                });
+            }
+        }
+        else
+        {
+            image = await Image.findOne({ 
+                imgId: imgId,
+            });
+
+            if (!image)
+            {
+                return res.status(400).json({
+                    success: false,
+                    message: "Could not find image. Wrong id?",
+                });
+            }
+        }
+
+        let imageLastModifiedDate = image.lastModified;
+        let newSectionDate = truncateDate(imageLastModifiedDate);
+
+        //vv check to see if gallery has any sections yet. If empty, create a section and push it
+        if (gallery.sectionsByModifiedDate.length === 0)
+        {
+            gallery.sectionsByModifiedDate.push({
+                sectionDate: newSectionDate,
+                sectionTitle: "",
+                sectionDescription: "",
+                sectionFeaturedImage: image._id,
+                images: [
+                    {
+                        _id: image._id,
+                        uuid: imgId,
+                        lastModified: image.lastModified,
+                        imgUploader: req.session.activeUser.username,
+                        listed: true,
+                        imgDescription: "",
+                        isFavorite: false,
+                        fileType: image.fileType
+                    }
+                ],
+            });
+        }
+        else
+        {
+            let imageSectionDate = truncateDate(imageLastModifiedDate);
+
+            let dateMatchFound = false;
+
+            gallery.sectionsByModifiedDate.forEach(section => {
+
+                //TESTER vvv
+                console.log('Iterating section date',section);
+
+                if (isSameDay(section.sectionDate, imageSectionDate))
+                {
+                    sectionDate.images.push({
+                        _id: image._id,
+                        uuid: imgId,
+                        lastModified: image.lastModified,
+                        imgUploader: req.session.activeUser.username,
+                        listed: true,
+                        imgDescription: "",
+                        isFavorite: false,
+                        fileType: image.fileType
+                    });
+
+                    dateMatchFound = true;
+                }
+            });
+
+            //if the image doesn't fit into any existing section, create new section and push this image into it
+            if (!dateMatchFound)
+            {
+                //vv this is repeat code from above. Consider making a FUNCTION for this so you don't have to manage two different push areas ;p
+                gallery.sectionsByModifiedDate.push({
+                    sectionDate: newSectionDate,
+                    sectionTitle: "",
+                    sectionDescription: "",
+                    sectionFeaturedImage: image._id,
+                    images: [
+                        {
+                            _id: image._id,
+                            uuid: imgId,
+                            lastModified: image.lastModified,
+                            imgUploader: req.session.activeUser.username,
+                            listed: true,
+                            imgDescription: "",
+                            isFavorite: false,
+                            fileType: image.fileType
+                        }
+                    ],
+                });
+            }
+        }
+
+        
+        await gallery.save();
+
+        return res.status(201).json({
+            success: true,
+            message: 'Successfully added new image to gallery!',
+            gallery: gallery
+        });
+
+    }
+    catch (error)
+    {
+        console.log('addImageToGallery failed:',error);
+
+        return res.status(400).json({
+          success: false,
+          message: "Failed to add requested image to gallery. Contact admin!",
+        });
+    }
+}
+
+//date testing functions for use in gallery organization!
+function isSameDay(date1, date2)
+{
+    if (date1.getFullYear() === date2.getFullYear() //returns 4 digit year
+    && date1.getMonth() === date2.getMonth() //returns month as number 1-12
+    && date1.getDate() === date2.getDate()) //returns day of month 1-31
+    {
+        return true;
+    }
+    return false;
+}
+
+//vv reduces a date object to year, month, date no hanging time
+function truncateDate(date)
+{
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
 async function getGalleriesByUsername(req, res)
@@ -706,7 +801,7 @@ async function getGalleriesByUsername(req, res)
 
         if (galleries.length > 0)
         {
-            res.status(400).json({
+            return res.status(201).json({
                 galleries: galleries,
                 success: true,
                 message: "Successfully found gallery data for "+username+"."
@@ -714,7 +809,7 @@ async function getGalleriesByUsername(req, res)
         }
         else
         {
-            res.status(400).json({
+            return res.status(400).json({
                 success: false,
                 message: "No galleries found for "+username+"."
             });
@@ -724,7 +819,7 @@ async function getGalleriesByUsername(req, res)
     {
         console.log('getGalleriesByUsername failed:',error);
 
-        res.status(400).json({
+        return res.status(400).json({
           success: false,
           message: "Failed to retrieve galleries for "+username+"."
         });
@@ -744,12 +839,12 @@ async function getImagesByUsername(req, res)
     {
         const images = await Image.find({ username }).sort({ imgDate: 1 });
 
-        res.status(200).send(images);
+        return res.status(200).send(images);
     }
     catch (error)
     {
         console.log('getImagesByUsername failed:',error);
-        res.status(400).json({
+        return res.status(400).json({
           success: false,
           message: "Failed to retrieve images from server - internal error!"
         });
@@ -764,12 +859,12 @@ async function getImagesByUsername(req, res)
 //     {
 //         const image = await Image.find({ imgId });
 
-//         res.status(200).send(image);
+//         return res.status(200).send(image);
 //     }
 //     catch (error)
 //     {
 //         console.log('sendImagesById failed:',error);
-//         res.status(400).json({
+//         return res.status(400).json({
 //           success: false,
 //           errorMsg: "Failed to retrieve image from server - internal error!"
 //         });
@@ -792,12 +887,12 @@ async function sendImageByMongoId(req, res)
         //TESTER vv
         // console.log('FILEPATH:',filePath);
 
-        res.status(200).sendFile(filePath);
+        return res.status(200).sendFile(filePath);
     }
     catch (error)
     {
         console.log('sendImagesById failed:',error);
-        res.status(400).json({
+        return res.status(400).json({
           success: false,
           errorMsg: "Failed to retrieve image from server - is the ID correct in the url?"
         });
@@ -1026,6 +1121,7 @@ module.exports = {
     //vv are these done? I don't recall. Review them
     createNewGallery,
     createDefaultGallery,
+    addImageToGallery,
 
     getGalleriesByUsername,
     getGalleryByUuid,

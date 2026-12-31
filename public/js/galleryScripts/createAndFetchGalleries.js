@@ -45,7 +45,7 @@ galleryCreationForm.addEventListener("submit", async (event) => {
 })
 
 //vv function to check if user has default "username's images" gallery, creates one if not
-let defaultGallery = {};
+let defaultGallery = null;
 
 async function createDefaultGallery()
 {
@@ -65,6 +65,7 @@ async function createDefaultGallery()
     }
     else
     {
+        console.log('!! - Unable to fetch default gallery for some reason!');
         console.log("SERVER: "+result.message);
     }
 }

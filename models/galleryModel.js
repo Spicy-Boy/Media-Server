@@ -43,7 +43,7 @@ const gallerySchema = new mongoose.Schema(
                             ref: "Image",
                             required: true
                         },
-                        uudi: {
+                        uuid: {
                             type: String,
                             required: true,
                         },
@@ -59,11 +59,7 @@ const gallerySchema = new mongoose.Schema(
                         isFavorite: Boolean, //marks hearted images,
                         fileType: String,
                     }
-                ],
-                featuredImage: { //the featured image of the gallery
-                    type: Schema.Types.ObjectId,
-                    ref: "Image",
-                }
+                ]
             }
         ],
         // sectionsByDateUploaded: [ //TO BE DECIDED... ;_;
