@@ -626,9 +626,9 @@ async function addImageToGallery(req, res)
     const isVideo = req.body.isVideo;
 
     //TESTER vvv
-    console.log('galleryId',galleryId);
-    console.log('imgId',imgId);
-    console.log(isVideo);
+    // console.log('galleryId',galleryId);
+    // console.log('imgId',imgId);
+    // console.log(isVideo);
 
     try
     {
@@ -789,6 +789,36 @@ function isSameDay(date1, date2)
 function truncateDate(date)
 {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+async function sendImageByUuid(req, res)
+{
+    const uuid = req.params.uuid;
+    try
+    {
+        const image = Image.findOne({ 
+            imgId: uuid,
+        });
+
+        if (!image)
+        {
+            const defaultPath = "/images/no_thumbnail.png"
+            
+            return res.status(200).sendFile(defaultPath);
+        }
+
+        const filePath = path.resolve(process.env.MEDIA_DELIVERY_LOCATION+"/"+image.username+"_media/"+image.name);
+
+        return res.status(200).sendFile(filePath);
+    }
+    catch (error)
+    {
+        console.log('sendImageByUuid failed:',error);
+        return res.status(400).json({
+          success: false,
+          message: "Failed to retrieve image from server..."
+        });
+    } 
 }
 
 async function getGalleriesByUsername(req, res)
@@ -1115,6 +1145,7 @@ module.exports = {
     createVideoDatabaseEntry,
     uploadFileChunkManually,
     getImageByUuid,
+    sendImageByUuid,
     generateThumbnailForImageByUuid,
     generateThumbnailForVideoByUuid,
 

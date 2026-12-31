@@ -123,24 +123,33 @@
     </div>
 </div>
 
-<h1 class="margins-auto tac" style="width: 30%;"><button id="createDefaultGalleryHTML">GENERATE GALLERY OF IMAGES</button></h1>
+<h1 class="margins-auto tac" style="width: 30%;"><button id="buttonCreateDefaultGalleryHTML">GENERATE GALLERY OF IMAGES</button></h1>
 <hr>
 
-<!-- vvv presents user's images organized either by date uploaded or internal modified date -->
-<!-- either way, each image date container is a template that gets added to the display. The images themselves are not loaded unless the user presses the [+] plus button to load the thumbnails -->
- <!-- UPLOAD: images are uploaded in order and added to list view with temporary thumbnail. Then, after uploading, can choose to automatically generate thumbnails or skip -->
-<!-- Every image/video needs its own page based on uuid that can present the image / video download link -->
-<!-- LIST VIEW: display images/videos as downloadable links like in the user upload portal. When hover over link, show thumbnail of image -->
- <!-- GALLERY VIEW: display images/videos as square thumbnails arranged in a rectangle by dateUploaded or imageDate (date photo was taken/created)-->
- <!-- TODO: make videos downloadable, no stream yet.. generate thumbnail from video and option to set new custom thumbnail -->
-  <!-- videoModel.js -->
+<div id="gallery-container">
 
-<div id="images-display-wrapper">
-    <div id="image-display-">
+</div>
 
+<template id="gallery-day-template">
+<div class="gallery-segment-day flex-column">
+    <div class="gallery-segment-date-label">
+        <h1 class="gallery-date-header">DATE</h1>
+        <h2 class="gallery-date-subheader"></h2>
+    </div>
+
+    <div class="gallery-picture-container flex-row flex-wrap padding-5px">
+        <!-- contains the "gallery-image" containers -->
     </div>
 </div>
-    
+</template>
+
+<template id="gallery-image-template">
+    <div class="gallery-image" style="background-image: url('imgsrc')"></div>
+    <div class="gallery-image-description">
+        
+    </div>
+</template>
+
 </body>
 
 <script src="/js/consoleScripts/updateConsoleWindow.js"></script>
@@ -211,4 +220,14 @@
     });
 </script>
 
+<!-- vvv presents user's images organized either by date uploaded or internal modified date -->
+<!-- either way, each image date container is a template that gets added to the display. The images themselves are not loaded unless the user presses the [+] plus button to load the thumbnails -->
+ <!-- UPLOAD: images are uploaded in order and added to list view with temporary thumbnail. Then, after uploading, can choose to automatically generate thumbnails or skip -->
+<!-- Every image/video needs its own page based on uuid that can present the image / video download link -->
+<!-- LIST VIEW: display images/videos as downloadable links like in the user upload portal. When hover over link, show thumbnail of image -->
+ <!-- GALLERY VIEW: display images/videos as square thumbnails arranged in a rectangle by dateUploaded or imageDate (date photo was taken/created)-->
+ <!-- TODO: make videos downloadable, no stream yet.. generate thumbnail from video and option to set new custom thumbnail -->
+<!-- videoModel.js -->
+
 </html>
+

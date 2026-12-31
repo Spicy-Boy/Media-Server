@@ -21,6 +21,7 @@ const {
     createNewGallery,
     createDefaultGallery,
     addImageToGallery,
+    sendImageByUuid,
 
     getImagesByUsername,
     sendImageByMongoId,
@@ -41,6 +42,7 @@ router.post("/createNewGallery", validateLogin, updateUserPermissionsAndFiles, v
 router.post("/createDefaultGallery", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, createDefaultGallery);
 router.post("/addImageToGallery/:uuid", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, addImageToGallery);
 
+router.get("/sendImageByUuid/:uuid", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, sendImageByUuid);
 
 //vv deprecated in favor of manual chunked upload, but could still be helpful!
 router.post("/uploadImageWithMulter", validateLogin, updateUserPermissionsAndFiles, validateIsUploader,
@@ -66,10 +68,10 @@ router.get("/getImageByUuid/:uuid", validateLogin, updateUserPermissionsAndFiles
 router.post("/generateThumbnailForImageByUuid/:uuid", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, generateThumbnailForImageByUuid);
 router.post("/generateThumbnailForVideoByUuid/:uuid", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, generateThumbnailForVideoByUuid);
 
-router.get("/getImageByMongoId"); 
-router.get("/getImagesByUsername"); 
-router.get("/sendImageByUuid"); 
-router.get("/sendImageByMongoId");
+// router.get("/getImageByMongoId"); 
+// router.get("/getImagesByUsername"); 
+// router.get("/sendImageByUuid"); 
+// router.get("/sendImageByMongoId");
 
 //Gallery routes:
 router.get("/getGalleryById/:galleryId", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, getGalleryById); //retrieve gallery object

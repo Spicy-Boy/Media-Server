@@ -32,7 +32,7 @@ const gallerySchema = new mongoose.Schema(
                 },
                 sectionTitle: String, //a label for this gallery section
                 sectionDescription: String, //extended description for this section
-                sectionFeaturedImage: { //the featured image for this section
+                sectionFeaturedImage: { //the featured image for this section as uuid
                         type: String,
                         required: true,
                 },
