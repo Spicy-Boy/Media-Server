@@ -116,7 +116,8 @@ galleryCreationButton.addEventListener("click",() => {
 
     defaultGallery.sectionsByModifiedDate.forEach((section, index) => {
 
-        console.log("section",section);
+        //TESTER vvv
+        // console.log("section",section);
         const day = sectionTemplate.content.cloneNode(true);
         const dayElement = day.querySelector(".gallery-segment-day");
         day.querySelector(".gallery-date-header").textContent = formatDateForSection(section.sectionDate);
@@ -129,22 +130,39 @@ galleryCreationButton.addEventListener("click",() => {
         displayImagesButton.classList.add("width-125px");
         displayImagesButton.classList.add("display-block");
         displayImagesButton.innerText = "< SEE IMAGES >"
+
         displayImagesButton.addEventListener("click",() => {
-            
+            //TESTER vvv
+            // console.log('Generating gallery section',section.sectionDate);
+
+            displayImagesButton.classList.add("hide");
+
             const sectionImages = dayElement.querySelector(".gallery-picture-container");
 
             section.images.forEach(image => {
-                const imageThumbnail = thumbnailTemplate.content.cloneNode(true);
 
-                const imageDiv = imageThumbnail.querySelector(".gallery-image");
-                const descriptionDiv = imageThumbnail.querySelector(".gallery-image-description");
-
-                const imageUrl = "/api/image/sendImageByUuid/"+image.uuid;
-                imageDiv.style.backgroundImage = `url("${imageUrl}")`;
-
-                descriptionDiv.innerText = image.fileType;
+                const thumbnailDiv = thumbnailTemplate.content.cloneNode(true);
                 
-                galleryContainer.appendChild(imageThumbnail);
+                const thumbnailImage = thumbnailDiv.querySelector(".gallery-image");
+                const thumbnailDescription = thumbnailDiv.querySelector(".gallery-image-description");
+                thumbnailDescription.innerText = image.name+"\n"+image.fileType;
+
+                let imageUrl = "/images/no_thumbnail.png"
+
+                //tester vvv
+                // console.log('filetype:',image.fileType);
+                if (isFileImageStringChecker(image.fileType))
+                {
+                    imageUrl = "/api/image/sendImageThumbnailByUuid/"+image.uuid;
+                }
+                else if(isFileMP4StringChecker(image.fileType))
+                {
+                    imageUrl = "/api/image/sendVideoThumbnailByUuid/"+image.uuid;
+                }
+                
+                thumbnailImage.style.backgroundImage = `url(${imageUrl})`;
+
+                sectionImages.appendChild(thumbnailDiv);
             });
 
         });
@@ -155,7 +173,6 @@ galleryCreationButton.addEventListener("click",() => {
         galleryContainer.appendChild(line.cloneNode(true));
 
     });
-
 
 });
 
@@ -168,6 +185,39 @@ function formatDateForSection(dateString) {
         month: "long",
         year: "numeric"
     });
+}
+
+function isFileImageStringChecker(string)
+{
+    if (string == "image/jpeg")
+    {
+        return true;
+    }
+    else if (string == "image/png")
+    {
+        return true;
+    }
+    else if (string == "image/webp")
+    {
+        return true;
+    }
+    else if (string == "image/gif")
+    {
+        return true;
+    }
+    else if(string == "image/avif")
+    {
+        return true;
+    }
+    return false;
+}
+function isFileMP4StringChecker(string)
+{
+    if (string == "video/mp4")
+    {
+        return true;
+    }
+    return false;
 }
 
 //vv fetch galleries by username

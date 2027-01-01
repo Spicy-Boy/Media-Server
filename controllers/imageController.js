@@ -694,7 +694,8 @@ async function addImageToGallery(req, res)
                         listed: true,
                         imgDescription: "",
                         isFavorite: false,
-                        fileType: image.fileType
+                        fileType: image.fileType,
+                        name: image.name
                     }
                 ],
             });
@@ -708,7 +709,7 @@ async function addImageToGallery(req, res)
             gallery.sectionsByModifiedDate.forEach(section => {
 
                 //TESTER vvv
-                console.log('Iterating section date',section);
+                // console.log('Iterating section date',section);
 
                 if (isSameDay(section.sectionDate, imageSectionDate))
                 {
@@ -720,7 +721,8 @@ async function addImageToGallery(req, res)
                         listed: true,
                         imgDescription: "",
                         isFavorite: false,
-                        fileType: image.fileType
+                        fileType: image.fileType,
+                        name: image.name
                     });
 
                     dateMatchFound = true;
@@ -745,7 +747,8 @@ async function addImageToGallery(req, res)
                             listed: true,
                             imgDescription: "",
                             isFavorite: false,
-                            fileType: image.fileType
+                            fileType: image.fileType,
+                            name: image.name
                         }
                     ],
                 });
@@ -796,26 +799,104 @@ async function sendImageByUuid(req, res)
     const uuid = req.params.uuid;
     try
     {
-        const image = Image.findOne({ 
+        const image = await Image.findOne({ 
             imgId: uuid,
         });
 
-        console.log('IMAGE:',image);
+        // console.log('IMAGE:',image);
+
+        const defaultPath = path.join(
+        __dirname,
+        '../public/images/no_thumbnail.png'
+    );
 
         if (!image)
         {
-            const defaultPath = "/images/no_thumbnail.png"
-            
+            console.log('NO IMAGE FOUND LOL');
             return res.status(200).sendFile(defaultPath);
         }
 
         const filePath = path.resolve(process.env.MEDIA_DELIVERY_LOCATION+"/"+image.username+"_media/"+image.name);
 
         return res.status(200).sendFile(filePath);
+        // return res.status(200).sendFile(defaultPath);
     }
     catch (error)
     {
         console.log('sendImageByUuid failed:',error);
+        return res.status(400).json({
+          success: false,
+          message: "Failed to retrieve image from server..."
+        });
+    } 
+}
+
+async function sendImageThumbnailByUuid(req, res)
+{
+    const uuid = req.params.uuid;
+    try
+    {
+        const image = await Image.findOne({ 
+            imgId: uuid,
+        });
+
+        // console.log('IMAGE:',image);
+
+        const defaultPath = path.join(
+        __dirname,
+        '../public/images/no_thumbnail.png');
+
+        if (!image)
+        {
+            console.log('NO IMAGE FOUND LOL');
+            return res.status(200).sendFile(defaultPath);
+        }
+        
+        const filePath = path.resolve(process.env.MEDIA_DELIVERY_LOCATION+"/"+image.username+"_media/thumbnails/"+uuid+".jpg");
+
+        return res.status(200).sendFile(filePath);
+        // return res.status(200).sendFile(defaultPath);
+    }
+    catch (error)
+    {
+        console.log('sendImageThumbnailByUuid failed:',error);
+        return res.status(400).json({
+          success: false,
+          message: "Failed to retrieve image from server..."
+        });
+    } 
+}
+
+async function sendVideoThumbnailByUuid(req, res)
+{
+    const uuid = req.params.uuid;
+    try
+    {
+        const image = await Video.findOne({ 
+            imgId: uuid,
+        });
+
+        // console.log('IMAGE:',image);
+
+        const defaultPath = path.join(
+        __dirname,
+        '../public/images/no_thumbnail.png'
+    );
+
+        if (!image)
+        {
+            console.log('NO IMAGE FOUND LOL');
+            return res.status(200).sendFile(defaultPath);
+        }
+        
+        const filePath = path.resolve(process.env.MEDIA_DELIVERY_LOCATION+"/"+image.username+"_media/thumbnails/"+uuid+"_50.jpg");
+
+        return res.status(200).sendFile(filePath);
+        // return res.status(200).sendFile(defaultPath);
+    }
+    catch (error)
+    {
+        console.log('sendImageThumbnailByUuid failed:',error);
         return res.status(400).json({
           success: false,
           message: "Failed to retrieve image from server..."
@@ -1148,6 +1229,8 @@ module.exports = {
     uploadFileChunkManually,
     getImageByUuid,
     sendImageByUuid,
+    sendImageThumbnailByUuid,
+    sendVideoThumbnailByUuid,
     generateThumbnailForImageByUuid,
     generateThumbnailForVideoByUuid,
 

@@ -412,6 +412,10 @@ function isFileImage(file)
     {
         return true;
     }
+    else if (file.type == "image/jpg")
+    {
+        return true;
+    }
     else if (file.type == "image/png")
     {
         return true;

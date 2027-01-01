@@ -39,7 +39,7 @@ body {
 .gallery-image {
     width: 100px;
     height: 100px;
-    background-color: red;
+    background-color: rgb(39, 39, 39);
 
     background-size: cover;
     background-position: center;
@@ -48,6 +48,12 @@ body {
     margin: 5px;
 
     padding: 4px;
+}
+
+.gallery-image-description {
+    margin-left: 5px;
+    padding-left: 4px;
+    max-width: 100px;
 }
 
 .gallery-creation-form {

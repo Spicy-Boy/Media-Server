@@ -22,6 +22,8 @@ const {
     createDefaultGallery,
     addImageToGallery,
     sendImageByUuid,
+    sendImageThumbnailByUuid,
+    sendVideoThumbnailByUuid,
 
     getImagesByUsername,
     sendImageByMongoId,
@@ -43,6 +45,8 @@ router.post("/createDefaultGallery", validateLogin, updateUserPermissionsAndFile
 router.post("/addImageToGallery/:uuid", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, addImageToGallery);
 
 router.get("/sendImageByUuid/:uuid", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, sendImageByUuid);
+router.get("/sendImageThumbnailByUuid/:uuid", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, sendImageThumbnailByUuid);
+router.get("/sendVideoThumbnailByUuid/:uuid", validateLogin, updateUserPermissionsAndFiles, validateIsUploader, sendVideoThumbnailByUuid);
 
 //vv deprecated in favor of manual chunked upload, but could still be helpful!
 router.post("/uploadImageWithMulter", validateLogin, updateUserPermissionsAndFiles, validateIsUploader,

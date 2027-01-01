@@ -53,7 +53,8 @@ const gallerySchema = new mongoose.Schema(
                         },
                         imgUploader: String,
                         // thumbnailLocation: String, //I guess we can store this here so thumbnails can be displayed without needing to query the img database
-                        listed: Boolean, //if false, don't show in gallery
+                        listed: Boolean, //if false, don't show in gallery,
+                        name: String,
                         alternativeTitle: String, //to be displayed instead of literal filename
                         imgDescription: String,
                         isFavorite: Boolean, //marks hearted images,
