@@ -695,7 +695,8 @@ async function addImageToGallery(req, res)
                         imgDescription: "",
                         isFavorite: false,
                         fileType: image.fileType,
-                        name: image.name
+                        name: image.name,
+                        size: image.size
                     }
                 ],
             });
@@ -722,8 +723,14 @@ async function addImageToGallery(req, res)
                         imgDescription: "",
                         isFavorite: false,
                         fileType: image.fileType,
-                        name: image.name
+                        name: image.name,
+                        size: image.size
                     });
+
+                    // Sort newest to oldest
+                    section.images.sort((a, b) => 
+                        new Date(b.lastModified) - new Date(a.lastModified)
+                    );
 
                     dateMatchFound = true;
                 }
@@ -748,12 +755,20 @@ async function addImageToGallery(req, res)
                             imgDescription: "",
                             isFavorite: false,
                             fileType: image.fileType,
-                            name: image.name
+                            name: image.name,
+                            size: image.size
                         }
                     ],
                 });
+
+                //Sort sections newest to oldest
+                gallery.sectionsByModifiedDate.sort((a, b) =>
+                    new Date(b.sectionDate) - new Date(a.sectionDate)
+                );
             }
         }
+
+
 
         
         await gallery.save();

@@ -37,8 +37,8 @@ body {
 }   
 
 .gallery-image {
-    width: 100px;
-    height: 100px;
+    width: 150px;
+    height: 150px;
     background-color: rgb(39, 39, 39);
 
     background-size: cover;
@@ -53,7 +53,10 @@ body {
 .gallery-image-description {
     margin-left: 5px;
     padding-left: 4px;
-    max-width: 100px;
+    max-width: 150px;
+
+    overflow-wrap: break-word;
+    font-size: 14px;
 }
 
 .gallery-creation-form {

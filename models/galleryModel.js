@@ -59,6 +59,7 @@ const gallerySchema = new mongoose.Schema(
                         imgDescription: String,
                         isFavorite: Boolean, //marks hearted images,
                         fileType: String,
+                        size: Number
                     }
                 ]
             }
